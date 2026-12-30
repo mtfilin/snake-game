@@ -127,6 +127,7 @@
 
     .stat-value {
       font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
       font-weight: 800;
       font-size: 0.9rem;
     }
@@ -162,38 +163,54 @@
     .board-column {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
     }
 
-    /* Status Bar */
-    .status-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+    /* LOCKED-HEIGHT HUD & TIMER BAR ABOVE CANVAS (Prevents any 1px vertical shift) */
+    .hud-header-locked {
+      height: 52px;
+      min-height: 52px;
+      max-height: 52px;
+      overflow: hidden;
       background: var(--bg-panel-alt);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 10px 12px;
+      padding: 6px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 24px;
+      min-height: 24px;
+      overflow: hidden;
     }
 
     .status-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
-      flex: 1 1 220px;
+      flex: 1 1 auto;
+      overflow: hidden;
     }
 
     .phase-badge {
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
       white-space: nowrap;
+      flex-shrink: 0;
       border: 1px solid transparent;
+      line-height: 1.3;
     }
 
     .phase-idle {
@@ -227,49 +244,61 @@
     }
 
     .status-text {
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 600;
       color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
     }
 
     .pips-group {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .attempts-box {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: var(--bg-app);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
-      padding: 5px 9px;
+      padding: 2px 7px;
+      height: 22px;
+      flex-shrink: 0;
     }
 
     .attempts-label {
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--text-muted);
+    }
+
+    @media (max-width: 560px) {
+      .attempts-label {
+        display: none;
+      }
     }
 
     .attempts-pips {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
     }
 
     .pip {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
     }
 
     .pip.active {
       background: var(--accent-emerald);
-      box-shadow: 0 0 7px rgba(16, 185, 129, 0.7);
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
     }
 
     .pip.used {
@@ -279,7 +308,7 @@
 
     .pip.hint-active {
       background: var(--accent-amber);
-      box-shadow: 0 0 7px rgba(245, 158, 11, 0.75);
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.75);
     }
 
     .pip.hint-used {
@@ -289,21 +318,30 @@
 
     .attempts-count {
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--text-secondary);
     }
 
-    /* Timer Bar */
+    /* Reserved Timer Bar inside locked HUD (Never uses display:none so layout never jumps) */
     .timer-row {
       display: flex;
       align-items: center;
       gap: 10px;
+      height: 14px;
+      min-height: 14px;
+      transition: opacity 0.15s ease;
+    }
+
+    .timer-row.timer-inactive {
+      opacity: 0;
+      visibility: hidden;
     }
 
     .timer-track {
       flex: 1;
-      height: 7px;
+      height: 6px;
       background: var(--bg-app);
       border-radius: 999px;
       overflow: hidden;
@@ -323,19 +361,23 @@
 
     .timer-readout {
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--text-secondary);
-      min-width: 60px;
+      width: 58px;
+      min-width: 58px;
       text-align: left;
     }
 
-    /* Canvas Stage */
+    /* Locked Canvas Stage */
     .canvas-stage {
       position: relative;
       width: 100%;
       height: 440px;
-      min-height: 320px;
+      min-height: 440px;
+      max-height: 440px;
+      flex-shrink: 0;
       background: radial-gradient(circle at 50% 45%, #111c33 0%, #070b14 100%);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
@@ -348,7 +390,8 @@
     @media (max-width: 640px) {
       .canvas-stage {
         height: 360px;
-        min-height: 290px;
+        min-height: 360px;
+        max-height: 360px;
       }
     }
 
@@ -377,6 +420,7 @@
       padding: 4px 10px;
       font-size: 0.75rem;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
       color: var(--text-secondary);
       display: flex;
       align-items: center;
@@ -510,6 +554,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-height: 40px;
     }
 
     .action-group {
@@ -690,6 +735,7 @@
       font-size: 0.88rem;
       font-weight: 800;
       color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
     }
 
     .summary-metric-val.emerald { color: var(--accent-emerald); }
@@ -800,6 +846,7 @@
 
     .slider-val {
       font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
       font-weight: 800;
       color: var(--accent-cyan);
       font-size: 0.82rem;
@@ -887,39 +934,41 @@
   <main class="main-container">
     <!-- Board Column -->
     <section class="panel board-column">
-      <!-- Status & Pips -->
-      <div class="status-row">
-        <div class="status-left">
-          <span id="phase-badge" class="phase-badge phase-idle">מוכן</span>
-          <span id="status-message" class="status-text">לחצו על 'התחל סיבוב' כדי להציג את הנחש</span>
+      <!-- Locked 52px Height HUD + Timer Container (Zero layout shift across all phases) -->
+      <div class="hud-header-locked">
+        <div class="status-row">
+          <div class="status-left">
+            <span id="phase-badge" class="phase-badge phase-idle">מוכן</span>
+            <span id="status-message" class="status-text">לחצו על 'התחל סיבוב' כדי להציג את הנחש</span>
+          </div>
+
+          <div class="pips-group">
+            <div class="attempts-box" title="רמזים שנותרו לסיבוב זה">
+              <span class="attempts-label">רמזים:</span>
+              <div id="hints-pips" class="attempts-pips"></div>
+              <span id="hints-text" class="attempts-count">2/2</span>
+            </div>
+
+            <div class="attempts-box" title="ניסיונות שנותרו לתבנית זו">
+              <span class="attempts-label">ניסיונות:</span>
+              <div id="attempts-pips" class="attempts-pips"></div>
+              <span id="attempts-text" class="attempts-count">5/5</span>
+            </div>
+          </div>
         </div>
 
-        <div class="pips-group">
-          <div class="attempts-box" title="רמזים שנותרו לסיבוב זה">
-            <span class="attempts-label">רמזים:</span>
-            <div id="hints-pips" class="attempts-pips"></div>
-            <span id="hints-text" class="attempts-count">2/2</span>
+        <!-- Timer Bar (Always occupies 14px height; hidden via opacity/visibility when inactive) -->
+        <div id="timer-row" class="timer-row timer-inactive">
+          <div class="timer-track">
+            <div id="timer-bar" class="timer-fill"></div>
           </div>
-
-          <div class="attempts-box" title="ניסיונות שנותרו לתבנית זו">
-            <span class="attempts-label">ניסיונות:</span>
-            <div id="attempts-pips" class="attempts-pips"></div>
-            <span id="attempts-text" class="attempts-count">5/5</span>
-          </div>
+          <span id="timer-label" class="timer-readout">5.0 שנ׳</span>
         </div>
       </div>
 
-      <!-- Timer Bar -->
-      <div class="timer-row">
-        <div class="timer-track">
-          <div id="timer-bar" class="timer-fill"></div>
-        </div>
-        <span id="timer-label" class="timer-readout">5.0 שנ׳</span>
-      </div>
-
-      <!-- Interactive Canvas Stage -->
+      <!-- Locked-Dimension Interactive Canvas Stage -->
       <div id="canvas-stage" class="canvas-stage">
-        <canvas id="game-canvas" width="640" height="480"></canvas>
+        <canvas id="game-canvas" width="640" height="440"></canvas>
 
         <div class="canvas-overlay-top">
           <div class="hud-chip">
@@ -1224,8 +1273,7 @@
         timerDuration: 5000,
         timerRaf: null,
         lastWholeSecond: 5,
-        toastTimer: null,
-        pulseRaf: null
+        toastTimer: null
       };
 
       // ========================================================================
@@ -1241,7 +1289,7 @@
         canvasBottomBar: document.getElementById('canvas-bottom-bar'),
         drawHelperPill: document.getElementById('draw-helper-pill'),
         lostLegendPill: document.getElementById('lost-legend-pill'),
-        // Header & Status
+        // Header & Locked Status HUD
         headerAttempts: document.getElementById('header-attempts'),
         headerHints: document.getElementById('header-hints'),
         statStreak: document.getElementById('stat-streak'),
@@ -1252,6 +1300,7 @@
         hintsText: document.getElementById('hints-text'),
         attemptsPips: document.getElementById('attempts-pips'),
         attemptsText: document.getElementById('attempts-text'),
+        timerRow: document.getElementById('timer-row'),
         timerBar: document.getElementById('timer-bar'),
         timerLabel: document.getElementById('timer-label'),
         boardDimLabel: document.getElementById('board-dim-label'),
@@ -1320,7 +1369,7 @@
       }
 
       // Relative turn-direction signature (S = straight, L = left, R = right)
-      // Invariant to position and 90-degree rotations so shifted copies are caught.
+      // Invariant to translation and 90-degree rotation so shifted copies are caught.
       function getTurnSignature(path) {
         if (path.length < 3) return '';
         let sig = '';
@@ -1450,7 +1499,7 @@
               if (isTurn && turnsNeeded > 0) {
                 weight -= 2.8;
                 if (cross !== 0 && Math.sign(cross) === -lastTurnSign) {
-                  weight -= 1.8; // Alternating L/R steps
+                  weight -= 1.8;
                 }
               } else if (!isTurn && runLength >= 2 && turnsNeeded > 0) {
                 weight += 2.4;
@@ -1458,14 +1507,14 @@
               weight += visitedNeighbors * 1.4;
             } else if (archetype === 'runner') {
               if (!isTurn && runLength < 3 && turnsNeeded < remainingSegs) {
-                weight -= 2.8; // Long straight segments
+                weight -= 2.8;
               } else if (isTurn && runLength >= 3 && turnsNeeded > 0) {
-                weight -= 2.6; // Crisp 90-degree turn after straight run
+                weight -= 2.6;
               }
               weight += visitedNeighbors * 1.7;
             } else if (archetype === 'sprawl') {
-              weight += visitedNeighbors * 3.8; // Avoid self-crowding
-              if (isBorder) weight += 2.8;      // Stay open across the interior
+              weight += visitedNeighbors * 3.8;
+              if (isBorder) weight += 2.8;
               if (turnsNeeded > 0 && isTurn && runLength >= 2) weight -= 1.5;
             } else if (archetype === 'spiral_out') {
               const cx = (cols - 1) / 2;
@@ -1473,7 +1522,7 @@
               const distFromCenter = Math.hypot(nx - cx, ny - cy);
               weight += distFromCenter * 0.45;
               if (cross !== 0 && Math.sign(cross) === lastTurnSign && turnsNeeded > 0) {
-                weight -= 2.1; // Outward winding
+                weight -= 2.1;
               }
               weight += visitedNeighbors * 1.6;
             }
@@ -1562,7 +1611,7 @@
       }
 
       // ========================================================================
-      // 5. CANVAS METRICS & RENDERING
+      // 5. CANVAS METRICS & RENDERING (Zero coordinate drift)
       // ========================================================================
       let canvasMetrics = {
         width: 640,
@@ -1885,6 +1934,7 @@
         state.lastPointsGained = 0;
         state.isDragging = false;
 
+        el.timerRow.classList.add('timer-inactive');
         el.timerBar.classList.remove('hint-mode');
         el.timerBar.style.width = '100%';
         el.timerLabel.textContent = `${config.displayTime.toFixed(1)} שנ׳`;
@@ -1922,6 +1972,7 @@
         state.timerStart = performance.now();
         state.lastWholeSecond = Math.ceil(config.displayTime);
 
+        el.timerRow.classList.remove('timer-inactive');
         el.timerBar.classList.remove('hint-mode');
         updateBoardBadges();
         updateHUD();
@@ -1966,9 +2017,11 @@
         state.hintActiveUntil = 0;
         state.isDragging = false;
 
+        // Keep timerRow space reserved via opacity/visibility so canvas position never moves
+        el.timerRow.classList.add('timer-inactive');
         el.timerBar.classList.remove('hint-mode');
         el.timerBar.style.width = '0%';
-        el.timerLabel.textContent = 'שחזור';
+        el.timerLabel.textContent = '0.0 שנ׳';
 
         sound.drawStart();
         updateHUD();
@@ -1984,6 +2037,7 @@
         state.hintsUsed += 1;
         state.hintActiveUntil = performance.now() + HINT_DURATION_MS;
 
+        el.timerRow.classList.remove('timer-inactive');
         el.timerBar.classList.add('hint-mode');
         sound.hint();
         updateHUD(true);
@@ -1992,6 +2046,7 @@
         function tickHint(now) {
           if (state.phase !== 'DRAW') {
             state.hintActiveUntil = 0;
+            el.timerRow.classList.add('timer-inactive');
             el.timerBar.classList.remove('hint-mode');
             return;
           }
@@ -2005,9 +2060,10 @@
             state.hintRaf = requestAnimationFrame(tickHint);
           } else {
             state.hintActiveUntil = 0;
+            el.timerRow.classList.add('timer-inactive');
             el.timerBar.classList.remove('hint-mode');
             el.timerBar.style.width = '0%';
-            el.timerLabel.textContent = 'שחזור';
+            el.timerLabel.textContent = '0.0 שנ׳';
             updateHUD();
             renderCanvas();
           }
@@ -2125,6 +2181,7 @@
         if (pathsMatch(state.userPath, state.targetPath)) {
           cancelAnimationFrame(state.hintRaf);
           state.hintActiveUntil = 0;
+          el.timerRow.classList.add('timer-inactive');
           el.timerBar.classList.remove('hint-mode');
 
           const attemptsUsed = MAX_ATTEMPTS - state.attemptsLeft + 1;
@@ -2165,6 +2222,7 @@
         if (state.attemptsLeft <= 0) {
           cancelAnimationFrame(state.hintRaf);
           state.hintActiveUntil = 0;
+          el.timerRow.classList.add('timer-inactive');
           el.timerBar.classList.remove('hint-mode');
           state.phase = 'LOST';
           state.streak = 0;
@@ -2246,7 +2304,7 @@
           state.hintsRemaining > 0 ? `רמז (${state.hintsRemaining} נותרו)` : 'רמז (0 נותרו)';
         el.btnSubmit.disabled = !isDraw || currentSegs !== targetSegs;
 
-        // End-of-Round Summary Card
+        // End-of-Round Summary Card (placed below buttons so canvas never moves)
         if (isWon || isLost) {
           const attemptsUsed = isWon ? MAX_ATTEMPTS - state.attemptsLeft + 1 : MAX_ATTEMPTS;
           el.roundSummary.classList.remove('hidden', 'won', 'lost');
@@ -2282,8 +2340,8 @@
           el.phaseBadge.className = 'phase-badge phase-draw';
           if (!preserveStatusMsg) {
             el.statusMsg.textContent = config.showStartDot
-              ? `שחזרו את המסלול מהנקודה הירוקה (ניסיון ${currentAttemptNum} מתוך ${MAX_ATTEMPTS})`
-              : `שחזרו את המסלול על רשת הנקודות (ניסיון ${currentAttemptNum} מתוך ${MAX_ATTEMPTS})`;
+              ? `שחזרו מהנקודה הירוקה (ניסיון ${currentAttemptNum} מתוך ${MAX_ATTEMPTS})`
+              : `שחזרו את המסלול על הרשת (ניסיון ${currentAttemptNum} מתוך ${MAX_ATTEMPTS})`;
           }
         } else if (state.phase === 'WON') {
           el.phaseBadge.textContent = 'הצלחה!';

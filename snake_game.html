@@ -3,32 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>עקבות נוירו — משחק זיכרון של מסלול נחש על רשת נקודות</title>
+  <title>עקבות נוירו — משחק זיכרון רשת נקודות</title>
   <style>
-    /* ==========================================================================
-       1. DESIGN TOKENS & RESET (Self-contained, zero external CDNs/fonts, RTL)
-       ========================================================================== */
     :root {
-      --bg-app: #0b0f19;
-      --bg-panel: #111827;
-      --bg-panel-alt: #161f33;
-      --bg-elevated: #1e293b;
+      --bg-app: #080c14;
+      --bg-panel: #101726;
+      --bg-panel-alt: #172136;
+      --bg-input: #0b1120;
       --border-subtle: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(148, 163, 184, 0.3);
+      --border-strong: rgba(148, 163, 184, 0.34);
       --text-primary: #f8fafc;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
       --accent-cyan: #38bdf8;
+      --accent-cyan-dark: #0284c7;
+      --accent-indigo: #818cf8;
       --accent-emerald: #10b981;
-      --accent-indigo: #6366f1;
-      --accent-rose: #f43f5e;
       --accent-amber: #f59e0b;
-      --font-sans: "Heebo", "Assistant", "Rubik", "Segoe UI", Tahoma, Arial, system-ui, -apple-system, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --radius-xl: 20px;
+      --accent-rose: #f43f5e;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     *, *::before, *::after {
@@ -38,125 +35,76 @@
     }
 
     html, body {
-      min-height: 100vh;
       background-color: var(--bg-app);
-      background-image:
-        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.09), transparent 38%),
-        radial-gradient(circle at 15% 90%, rgba(99, 102, 241, 0.09), transparent 42%);
       color: var(--text-primary);
       font-family: var(--font-sans);
       line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      width: 100%;
       overflow-x: hidden;
     }
 
-    button, input {
-      font-family: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-      color: inherit;
-      touch-action: manipulation;
-    }
-
-    button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      pointer-events: none;
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     .hidden {
       display: none !important;
     }
 
-    .ltr-num {
-      direction: ltr;
-      unicode-bidi: isolate;
-      display: inline-block;
-    }
-
-    /* ==========================================================================
-       2. LAYOUT SHELL (RTL Grid & Responsive Flex)
-       ========================================================================== */
-    .app-shell {
-      min-height: 100vh;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 12px 16px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
     /* Header */
     .app-header {
+      width: 100%;
+      background: rgba(16, 23, 38, 0.96);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: rgba(17, 24, 39, 0.88);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 10px 16px;
-      backdrop-filter: blur(10px);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand-icon {
       width: 38px;
       height: 38px;
       border-radius: 10px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.22));
-      border: 1px solid rgba(56, 189, 248, 0.38);
+      background: linear-gradient(135deg, var(--accent-cyan), #4f46e5);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--accent-cyan);
       flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
     }
 
     .brand-title {
-      font-size: 1.12rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      color: var(--text-primary);
+      line-height: 1.2;
     }
 
-    .brand-tag {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent-cyan);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-
-    .brand-sub {
-      font-size: 0.78rem;
+    .brand-subtitle {
+      font-size: 0.76rem;
       color: var(--text-muted);
     }
 
-    .header-right {
+    .stats-bar {
       display: flex;
-      align-items: center;
-      gap: 10px;
       flex-wrap: wrap;
-    }
-
-    .stats-strip {
-      display: flex;
       align-items: center;
       gap: 8px;
     }
@@ -165,86 +113,70 @@
       background: var(--bg-panel-alt);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 5px 12px;
+      padding: 6px 11px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      min-width: 66px;
+      gap: 6px;
+      font-size: 0.82rem;
     }
 
     .stat-label {
-      font-size: 0.68rem;
       color: var(--text-muted);
-      font-weight: 700;
+      font-weight: 600;
     }
 
-    .stat-val {
+    .stat-value {
       font-family: var(--font-mono);
-      font-size: 0.94rem;
       font-weight: 800;
-      color: var(--text-primary);
+      font-size: 0.9rem;
     }
 
-    .stat-val.cyan { color: var(--accent-cyan); }
-    .stat-val.emerald { color: var(--accent-emerald); }
+    .stat-value.cyan { color: var(--accent-cyan); }
+    .stat-value.amber { color: var(--accent-amber); }
+    .stat-value.emerald { color: var(--accent-emerald); }
 
-    .sound-btn {
-      height: 38px;
-      padding: 0 12px;
-      border-radius: 10px;
-      background: var(--bg-panel-alt);
-      border: 1px solid var(--border-subtle);
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
-    }
-
-    .sound-btn:hover {
-      background: var(--bg-elevated);
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-    }
-
-    /* Main Workspace Grid */
-    .workspace {
+    /* Main Grid Layout */
+    .main-container {
+      width: 100%;
+      max-width: 1180px;
+      padding: 16px;
       display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 14px;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 16px;
       align-items: start;
-      flex: 1;
     }
 
-    @media (max-width: 960px) {
-      .workspace {
-        grid-template-columns: 1fr;
+    @media (max-width: 920px) {
+      .main-container {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
-    /* ==========================================================================
-       3. BOARD PANEL & RESPONSIVE CANVAS
-       ========================================================================== */
-    .board-card {
-      background: rgba(17, 24, 39, 0.92);
+    .panel {
+      background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-xl);
+      border-radius: var(--radius-lg);
       padding: 14px;
+    }
+
+    .board-column {
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      min-width: 0;
     }
 
-    /* Top Status Bar */
-    .status-bar {
+    /* Status Bar */
+    .status-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
     }
 
     .status-left {
@@ -252,67 +184,73 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
-      flex: 1;
+      flex: 1 1 220px;
     }
 
     .phase-badge {
-      padding: 4px 12px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       font-weight: 800;
       white-space: nowrap;
-      flex-shrink: 0;
+      border: 1px solid transparent;
     }
 
     .phase-idle {
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(148, 163, 184, 0.16);
+      color: #e2e8f0;
+      border-color: rgba(148, 163, 184, 0.35);
     }
 
     .phase-memorize {
       background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: var(--accent-cyan);
+      border-color: rgba(56, 189, 248, 0.4);
     }
 
-    .phase-recall {
-      background: rgba(99, 102, 241, 0.22);
-      color: #c7d2fe;
-      border: 1px solid rgba(99, 102, 241, 0.42);
+    .phase-draw {
+      background: rgba(129, 140, 248, 0.18);
+      color: #a5b4fc;
+      border-color: rgba(129, 140, 248, 0.45);
     }
 
     .phase-won {
-      background: rgba(16, 185, 129, 0.24);
+      background: rgba(16, 185, 129, 0.18);
       color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-color: rgba(16, 185, 129, 0.45);
     }
 
     .phase-lost {
-      background: rgba(244, 63, 94, 0.2);
+      background: rgba(244, 63, 94, 0.18);
       color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.42);
+      border-color: rgba(244, 63, 94, 0.45);
     }
 
     .status-text {
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--text-primary);
+    }
+
+    .pips-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
     .attempts-box {
       display: flex;
       align-items: center;
-      gap: 8px;
-      background: var(--bg-panel-alt);
+      gap: 6px;
+      background: var(--bg-app);
       border: 1px solid var(--border-subtle);
-      border-radius: 999px;
-      padding: 5px 12px;
-      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      padding: 5px 9px;
     }
 
     .attempts-label {
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--text-muted);
     }
@@ -320,19 +258,18 @@
     .attempts-pips {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .pip {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      transition: all 0.2s ease;
     }
 
     .pip.active {
       background: var(--accent-emerald);
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+      box-shadow: 0 0 7px rgba(16, 185, 129, 0.7);
     }
 
     .pip.used {
@@ -340,12 +277,21 @@
       border: 1px solid rgba(244, 63, 94, 0.55);
     }
 
+    .pip.hint-active {
+      background: var(--accent-amber);
+      box-shadow: 0 0 7px rgba(245, 158, 11, 0.75);
+    }
+
+    .pip.hint-used {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
     .attempts-count {
       font-family: var(--font-mono);
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-secondary);
-      direction: ltr;
     }
 
     /* Timer Bar */
@@ -367,302 +313,198 @@
     .timer-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(270deg, var(--accent-indigo), var(--accent-cyan), var(--accent-emerald));
-      border-radius: 999px;
-      transition: width 0.08s linear;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-indigo));
+      transition: width 0.05s linear;
     }
 
-    .timer-text {
+    .timer-fill.hint-mode {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .timer-readout {
       font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      color: var(--accent-cyan);
-      min-width: 66px;
+      color: var(--text-secondary);
+      min-width: 60px;
       text-align: left;
     }
 
-    /* Canvas Stage Container */
+    /* Canvas Stage */
     .canvas-stage {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
-      min-height: 300px;
-      max-height: 58vh;
-      background: radial-gradient(circle at center, #0e1629 0%, #070b14 100%);
-      border: 1px solid var(--border-subtle);
+      height: 440px;
+      min-height: 320px;
+      background: radial-gradient(circle at 50% 45%, #111c33 0%, #070b14 100%);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       user-select: none;
       -webkit-user-select: none;
+      touch-action: none;
     }
 
     @media (max-width: 640px) {
       .canvas-stage {
-        min-height: 270px;
-        max-height: 52vh;
+        height: 360px;
+        min-height: 290px;
       }
     }
 
-    .canvas-stage.shake {
-      animation: shakeAnim 0.36s cubic-bezier(.36,.07,.19,.97) both;
-    }
-
-    @keyframes shakeAnim {
-      10%, 90% { transform: translateX(-2px); }
-      20%, 80% { transform: translateX(4px); }
-      30%, 50%, 70% { transform: translateX(-6px); }
-      40%, 60% { transform: translateX(6px); }
-    }
-
-    /* Keep internal canvas LTR for exact pointer coordinate mapping */
-    #game-canvas {
+    .canvas-stage canvas {
       display: block;
       width: 100%;
       height: 100%;
-      direction: ltr;
-      cursor: crosshair;
-      touch-action: none;
     }
 
-    /* Top Canvas Meta Pills */
-    .canvas-meta {
+    .canvas-overlay-top {
       position: absolute;
       top: 10px;
-      left: 12px;
-      right: 12px;
+      right: 10px;
+      left: 10px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      align-items: center;
       pointer-events: none;
-      z-index: 3;
-      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .meta-pill {
-      background: rgba(17, 24, 39, 0.86);
+    .hud-chip {
+      background: rgba(8, 12, 20, 0.86);
       border: 1px solid var(--border-subtle);
       border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 0.74rem;
+      padding: 4px 10px;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--text-secondary);
-      backdrop-filter: blur(6px);
-    }
-
-    /* Bottom Canvas Legend / Helper Banner */
-    .canvas-bottom-bar {
-      position: absolute;
-      bottom: 10px;
-      left: 12px;
-      right: 12px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 14px;
-      pointer-events: none;
-      z-index: 3;
+      gap: 6px;
     }
 
-    .legend-pill {
-      background: rgba(11, 15, 25, 0.88);
-      border: 1px solid var(--border-subtle);
+    .canvas-overlay-bottom {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      left: 10px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .legend-chip {
+      background: rgba(8, 12, 20, 0.92);
+      border: 1px solid var(--border-strong);
       border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 0.74rem;
+      padding: 5px 13px;
+      font-size: 0.76rem;
+      font-weight: 600;
       color: var(--text-secondary);
-      display: inline-flex;
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: 12px;
-      backdrop-filter: blur(6px);
     }
 
     .legend-item {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-weight: 700;
+      gap: 5px;
     }
 
-    .legend-swatch {
-      width: 16px;
+    .swatch {
+      width: 11px;
       height: 4px;
-      border-radius: 999px;
+      border-radius: 2px;
       display: inline-block;
     }
 
-    .swatch-cyan {
-      background: var(--accent-cyan);
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
-    }
-
-    .swatch-rose {
-      background: repeating-linear-gradient(
-        90deg,
-        var(--accent-rose) 0px,
-        var(--accent-rose) 5px,
-        transparent 5px,
-        transparent 8px
-      );
-    }
-
-    /* Start Round Overlay */
+    /* Start Overlay */
     .start-overlay {
       position: absolute;
       inset: 0;
-      z-index: 5;
-      background: rgba(11, 15, 25, 0.62);
-      backdrop-filter: blur(3px);
+      background: rgba(7, 11, 20, 0.78);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      z-index: 5;
     }
 
     .start-card {
-      background: rgba(17, 24, 39, 0.96);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: var(--radius-xl);
+      background: rgba(16, 23, 38, 0.97);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
       padding: 20px 22px;
-      max-width: 360px;
+      max-width: 350px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
-      animation: popIn 0.22s ease-out;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.94) translateY(6px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .start-icon-wrap {
-      width: 46px;
-      height: 46px;
-      margin: 0 auto 10px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.22));
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      color: var(--accent-emerald);
+      gap: 10px;
     }
 
-    .start-card h3 {
-      font-size: 1.12rem;
+    .start-card h2 {
+      font-size: 1.1rem;
       font-weight: 800;
       color: var(--text-primary);
     }
 
     .start-card p {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--text-secondary);
-      margin-top: 6px;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
-    .highlight-cyan {
-      color: var(--accent-cyan);
-      font-weight: 700;
-    }
-
-    .highlight-emerald {
-      color: var(--accent-emerald);
-      font-weight: 700;
-    }
-
-    .btn-primary-gradient {
-      margin-top: 14px;
-      width: 100%;
-      padding: 11px 18px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(270deg, var(--accent-emerald), var(--accent-cyan));
-      color: #041019;
-      font-size: 0.94rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-
-    .btn-primary-gradient:hover {
-      filter: brightness(1.07);
-    }
-
-    .btn-primary-gradient:active {
-      transform: scale(0.98);
-    }
-
-    .shortcut-hint {
-      margin-top: 9px;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    kbd {
-      display: inline-block;
-      padding: 1px 6px;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--text-secondary);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: 5px;
-    }
-
-    /* Floating Toast inside Canvas */
-    .canvas-toast {
+    /* Toast */
+    .toast-banner {
       position: absolute;
-      top: 44px;
+      top: 46px;
       left: 50%;
-      transform: translate(-50%, -6px);
-      z-index: 6;
-      padding: 7px 15px;
-      border-radius: var(--radius-md);
-      font-size: 0.82rem;
-      font-weight: 700;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      backdrop-filter: blur(8px);
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      z-index: 8;
       white-space: nowrap;
-      max-width: 92%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .canvas-toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    .toast-info {
-      background: rgba(17, 24, 39, 0.94);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #7dd3fc;
-    }
-
-    .toast-error {
-      background: rgba(69, 10, 26, 0.94);
-      border: 1px solid rgba(244, 63, 94, 0.55);
-      color: #fecdd3;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
     }
 
     .toast-success {
-      background: rgba(6, 55, 42, 0.94);
-      border: 1px solid rgba(16, 185, 129, 0.55);
-      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.96);
+      color: #042f2e;
     }
 
-    /* Bottom Action Bar */
-    .action-bar {
+    .toast-error {
+      background: rgba(244, 63, 94, 0.96);
+      color: #fff1f2;
+    }
+
+    .toast-info {
+      background: rgba(56, 189, 248, 0.96);
+      color: #082f49;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake {
+      animation: shakeAnim 0.34s ease;
+    }
+
+    /* Action Buttons */
+    .actions-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -678,75 +520,188 @@
     }
 
     .btn {
-      padding: 9px 14px;
+      appearance: none;
+      border: 1px solid transparent;
       border-radius: var(--radius-md);
+      padding: 9px 14px;
+      font-family: var(--font-sans);
       font-size: 0.84rem;
       font-weight: 700;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+      min-height: 38px;
     }
 
-    .btn:active {
+    .btn:active:not(:disabled) {
       transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-cyan-dark));
+      color: #041322;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22;
+      font-weight: 800;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      filter: brightness(1.08);
     }
 
     .btn-secondary {
       background: var(--bg-panel-alt);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: var(--bg-elevated);
       border-color: var(--border-strong);
       color: var(--text-primary);
     }
 
+    .btn-secondary:hover:not(:disabled) {
+      background: #22304a;
+    }
+
     .btn-cyan {
       background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent-cyan);
     }
 
     .btn-cyan:hover:not(:disabled) {
       background: rgba(56, 189, 248, 0.25);
     }
 
-    .btn-indigo {
-      background: var(--accent-indigo);
-      color: #ffffff;
-      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.3);
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
     }
 
-    .btn-indigo:hover:not(:disabled) {
-      background: #4f46e5;
+    .btn-amber:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.26);
     }
 
-    .btn-start-bar {
-      background: linear-gradient(270deg, var(--accent-emerald), var(--accent-cyan));
-      color: #041019;
-      font-weight: 800;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
-    }
-
-    .btn-start-bar:hover {
-      filter: brightness(1.07);
-    }
-
-    /* ==========================================================================
-       4. SETTINGS SIDEBAR
-       ========================================================================== */
-    .settings-card {
-      background: rgba(17, 24, 39, 0.92);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-xl);
-      padding: 16px;
+    /* End-of-Round Summary Card */
+    .summary-card {
+      background: linear-gradient(180deg, rgba(22, 31, 51, 0.98), rgba(15, 23, 42, 0.99));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
+    }
+
+    .summary-card.won {
+      border-color: rgba(16, 185, 129, 0.52);
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.14);
+    }
+
+    .summary-card.lost {
+      border-color: rgba(244, 63, 94, 0.52);
+      box-shadow: 0 10px 26px rgba(244, 63, 94, 0.14);
+    }
+
+    .summary-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 9px;
+    }
+
+    .summary-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .summary-outcome {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .summary-outcome.won {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .summary-outcome.lost {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+    }
+
+    .summary-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .summary-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .summary-metric {
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .summary-metric-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .summary-metric-val {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .summary-metric-val.emerald { color: var(--accent-emerald); }
+    .summary-metric-val.amber { color: var(--accent-amber); }
+    .summary-metric-val.cyan { color: var(--accent-cyan); }
+    .summary-metric-val.rose { color: #fda4af; }
+
+    /* Sidebar Settings */
+    .settings-column {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
     }
 
     .settings-header {
@@ -763,29 +718,21 @@
       color: var(--text-primary);
     }
 
-    .link-reset {
-      font-size: 0.76rem;
-      font-weight: 700;
+    .link-btn {
+      background: none;
+      border: none;
       color: var(--accent-cyan);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
     }
 
-    .link-reset:hover {
+    .link-btn:hover {
       text-decoration: underline;
     }
 
-    .control-section {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .section-label {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--text-muted);
-    }
-
-    /* Complexity Presets */
     .preset-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -793,13 +740,15 @@
     }
 
     .preset-btn {
-      padding: 7px 4px;
-      border-radius: var(--radius-sm);
       background: var(--bg-panel-alt);
       border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      padding: 7px 4px;
+      font-family: var(--font-sans);
       font-size: 0.78rem;
       font-weight: 700;
-      color: var(--text-secondary);
+      cursor: pointer;
       text-align: center;
       transition: all 0.15s ease;
     }
@@ -812,11 +761,26 @@
     .preset-btn.active {
       background: rgba(56, 189, 248, 0.18);
       border-color: var(--accent-cyan);
-      color: #7dd3fc;
+      color: var(--accent-cyan);
     }
 
-    /* Sliders */
-    .slider-row {
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .control-group-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .slider-item {
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -836,86 +800,34 @@
 
     .slider-val {
       font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--accent-cyan);
-      background: var(--bg-panel-alt);
-      padding: 1px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
     }
 
     input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
       width: 100%;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
       height: 6px;
-      background: var(--bg-app);
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      outline: none;
     }
 
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--accent-cyan);
-      border: 2px solid #041019;
-      cursor: pointer;
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
-    }
-
-    input[type="range"]::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--accent-cyan);
-      border: 2px solid #041019;
-      cursor: pointer;
-    }
-
-    /* Checkboxes */
-    .toggle-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-top: 4px;
-    }
-
-    .toggle-item {
+    .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 0.8rem;
+      gap: 8px;
+      font-size: 0.82rem;
       color: var(--text-secondary);
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .toggle-item input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
+    .toggle-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
       accent-color: var(--accent-cyan);
       cursor: pointer;
-    }
-
-    .btn-apply {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(270deg, var(--accent-indigo), #0284c7);
-      color: #ffffff;
-      font-size: 0.86rem;
-      font-weight: 800;
-      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.28);
-      transition: filter 0.15s;
-    }
-
-    .btn-apply:hover {
-      filter: brightness(1.08);
     }
 
     .help-note {
@@ -925,72 +837,68 @@
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
       padding: 9px 11px;
-      line-height: 1.5;
+      line-height: 1.55;
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Header -->
-    <header class="app-header">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="5" cy="5" r="2" fill="currentColor" />
-            <circle cx="19" cy="19" r="2" fill="currentColor" />
-            <path d="M5 7v5a2 2 0 0 0 2 2h10a2 2 0 0 1 2 2v1" />
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#041322" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5" cy="5" r="2.2" fill="#041322"></circle>
+            <circle cx="19" cy="19" r="2.2" fill="#041322"></circle>
+            <path d="M5 5h8v7h6v7"></path>
           </svg>
         </div>
         <div>
-          <div class="brand-title">
-            עקבות נוירו
-            <span class="brand-tag">זיכרון מרחבי</span>
-          </div>
-          <div class="brand-sub">משחק זיכרון של מסלול נחש על רשת נקודות</div>
+          <h1 class="brand-title">עקבות נוירו</h1>
+          <p class="brand-subtitle">משחק זיכרון מרחבי על רשת נקודות</p>
         </div>
       </div>
 
-      <div class="header-right">
-        <div class="stats-strip">
-          <div class="stat-pill">
-            <span class="stat-label">ניקוד</span>
-            <span id="stat-score" class="stat-val cyan ltr-num">0</span>
-          </div>
-          <div class="stat-pill">
-            <span class="stat-label">רצף</span>
-            <span id="stat-streak" class="stat-val emerald ltr-num">0</span>
-          </div>
-          <div class="stat-pill">
-            <span class="stat-label">נפתרו</span>
-            <span id="stat-solved" class="stat-val ltr-num">0</span>
-          </div>
+      <div class="stats-bar">
+        <div class="stat-pill">
+          <span class="stat-label">ניסיונות:</span>
+          <span id="header-attempts" class="stat-value emerald">5/5</span>
         </div>
-
-        <button id="btn-sound" class="sound-btn" title="הפעלה או השתקה של צלילים" aria-label="הפעלה או השתקה של צלילים">
-          <svg id="icon-sound-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <svg id="icon-sound-off" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
+        <div class="stat-pill">
+          <span class="stat-label">רמזים:</span>
+          <span id="header-hints" class="stat-value amber">2/2</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">רצף הצלחות:</span>
+          <span id="stat-streak" class="stat-value amber">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">ניקוד:</span>
+          <span id="stat-score" class="stat-value cyan">0</span>
+        </div>
+        <button id="btn-sound" class="btn btn-secondary" type="button" title="הפעלה או השתקה של צלילים">
           <span id="sound-label">צלילים פעילים</span>
         </button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <!-- Main Workspace -->
-    <main class="workspace">
-      <!-- Right (Primary in RTL) Board Card -->
-      <section class="board-card">
-        <!-- Phase & Attempts Row -->
-        <div class="status-bar">
-          <div class="status-left">
-            <span id="phase-badge" class="phase-badge phase-idle">מוכן</span>
-            <span id="status-message" class="status-text">לחצו על 'התחל' כדי להציג את הנחש</span>
+  <!-- Main Workspace -->
+  <main class="main-container">
+    <!-- Board Column -->
+    <section class="panel board-column">
+      <!-- Status & Pips -->
+      <div class="status-row">
+        <div class="status-left">
+          <span id="phase-badge" class="phase-badge phase-idle">מוכן</span>
+          <span id="status-message" class="status-text">לחצו על 'התחל סיבוב' כדי להציג את הנחש</span>
+        </div>
+
+        <div class="pips-group">
+          <div class="attempts-box" title="רמזים שנותרו לסיבוב זה">
+            <span class="attempts-label">רמזים:</span>
+            <div id="hints-pips" class="attempts-pips"></div>
+            <span id="hints-text" class="attempts-count">2/2</span>
           </div>
 
           <div class="attempts-box" title="ניסיונות שנותרו לתבנית זו">
@@ -999,233 +907,229 @@
             <span id="attempts-text" class="attempts-count">5/5</span>
           </div>
         </div>
+      </div>
 
-        <!-- Timer Progress Row -->
-        <div class="timer-row">
-          <div class="timer-track">
-            <div id="timer-bar" class="timer-fill"></div>
+      <!-- Timer Bar -->
+      <div class="timer-row">
+        <div class="timer-track">
+          <div id="timer-bar" class="timer-fill"></div>
+        </div>
+        <span id="timer-label" class="timer-readout">5.0 שנ׳</span>
+      </div>
+
+      <!-- Interactive Canvas Stage -->
+      <div id="canvas-stage" class="canvas-stage">
+        <canvas id="game-canvas" width="640" height="480"></canvas>
+
+        <div class="canvas-overlay-top">
+          <div class="hud-chip">
+            <span id="board-dim-label">רשת 8×6</span>
+            <span>•</span>
+            <span id="board-complexity-label">אורך 9 · 4 פניות</span>
           </div>
-          <span id="timer-label" class="timer-text">5.0 שנ׳</span>
+          <div id="draw-progress-pill" class="hud-chip">מקטעים: 0 / 9</div>
         </div>
 
-        <!-- Responsive Canvas Stage -->
-        <div id="canvas-stage" class="canvas-stage">
-          <div class="canvas-meta">
-            <span id="board-dim-label" class="meta-pill">רשת 8×6</span>
-            <span id="board-complexity-label" class="meta-pill">אורך: 9 • פניות: 4</span>
-            <span id="draw-progress-pill" class="meta-pill">מקטעים: 0 / 9</span>
-          </div>
+        <div id="toast-banner" class="toast-banner hidden"></div>
 
-          <canvas id="game-canvas" width="640" height="480"></canvas>
-
-          <!-- Helper / Comparison Legend at bottom of canvas -->
-          <div id="canvas-bottom-bar" class="canvas-bottom-bar hidden">
-            <div id="draw-helper-pill" class="legend-pill hidden">
-              <span>גררו או לחצו בין נקודות סמוכות • גררו אחורה לביטול צעד</span>
-            </div>
-            <div id="lost-legend-pill" class="legend-pill hidden">
-              <span class="legend-item"><span class="legend-swatch swatch-cyan"></span>המסלול הנכון</span>
-              <span class="legend-item"><span class="legend-swatch swatch-rose"></span>הניסיון האחרון שלך</span>
-            </div>
-          </div>
-
-          <!-- Start Round Overlay -->
-          <div id="start-overlay" class="start-overlay">
-            <div class="start-card">
-              <div class="start-icon-wrap" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </div>
-              <h3>מוכנים לאתגר הזיכרון?</h3>
-              <p>
-                מסלול נחש יופיע על רשת <span id="overlay-grid" class="highlight-cyan ltr-num">8×6</span>
-                למשך <span id="overlay-time" class="highlight-cyan">5.0 שניות</span>,
-                ולרשותכם <span class="highlight-emerald">5 ניסיונות</span> לשחזר אותו.
-              </p>
-              <button id="btn-overlay-start" class="btn-primary-gradient">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-                <span>התחל סיבוב</span>
-              </button>
-              <div class="shortcut-hint">
-                לחצו <kbd>רווח</kbd> או <kbd>Enter</kbd> להתחלה
-              </div>
-            </div>
-          </div>
-
-          <!-- Toast Feedback -->
-          <div id="canvas-toast" class="canvas-toast toast-info">מוכן</div>
-        </div>
-
-        <!-- Bottom Controls -->
-        <div class="action-bar">
-          <div class="action-group">
-            <button id="btn-undo" class="btn btn-secondary" disabled title="ביטול צעד אחרון (Z או Backspace)">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M15 14l5-5-5-5" />
-                <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" />
-              </svg>
-              בטל צעד
-            </button>
-            <button id="btn-clear" class="btn btn-secondary" disabled title="ניקוי המסלול הנוכחי">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-              </svg>
-              נקה
-            </button>
-          </div>
-
-          <div class="action-group">
-            <button id="btn-skip-timer" class="btn btn-cyan hidden" title="דילוג ישר לשלב השחזור (רווח)">
-              מוכן עכשיו ←
-            </button>
-
-            <button id="btn-submit" class="btn btn-indigo" disabled title="בדיקת המסלול (Enter)">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              בדיקה
-            </button>
-
-            <button id="btn-start-bar" class="btn btn-start-bar">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-              התחל
-            </button>
-
-            <button id="btn-retry-same" class="btn btn-secondary hidden" title="צפייה וניסיון חוזר על אותה תבנית">
-              נסו שוב
-            </button>
-
-            <button id="btn-next-round" class="btn btn-start-bar hidden" title="התחלת סיבוב חדש">
-              סיבוב חדש
-            </button>
-
-            <button id="btn-new-game" class="btn btn-secondary hidden" title="הכנת תבנית חדשה">
-              תבנית חדשה
+        <!-- Ready / Idle Overlay -->
+        <div id="start-overlay" class="start-overlay">
+          <div class="start-card">
+            <h2>מוכנים לאתגר הזיכרון?</h2>
+            <p>
+              הנחש יוצג על הרשת למשך <strong id="overlay-seconds">5.0</strong> שניות.
+              לאחר שייעלם, שחזרו את המסלול בגרירה או בהקשה (עד 5 ניסיונות ו-2 רמזים).
+            </p>
+            <button id="btn-overlay-start" class="btn btn-primary" type="button">
+              התחל סיבוב
             </button>
           </div>
         </div>
-      </section>
 
-      <!-- Left (Secondary in RTL) Settings Panel -->
-      <aside class="settings-card">
-        <div class="settings-header">
-          <span class="settings-title">הגדרות משחק</span>
-          <button id="btn-reset-defaults" class="link-reset">איפוס 8×6</button>
-        </div>
-
-        <!-- Difficulty Presets -->
-        <div class="control-section">
-          <span class="section-label">רמת קושי</span>
-          <div class="preset-grid">
-            <button class="preset-btn" data-preset="easy">קל</button>
-            <button class="preset-btn active" data-preset="medium">בינוני</button>
-            <button class="preset-btn" data-preset="hard">קשה</button>
-            <button class="preset-btn" data-preset="expert">מומחה</button>
+        <!-- Bottom Canvas Legend / Helper -->
+        <div id="canvas-bottom-bar" class="canvas-overlay-bottom hidden">
+          <div id="draw-helper-pill" class="legend-chip hidden">
+            <span>גררו או הקישו בין נקודות סמוכות • חזרו אחורה לביטול</span>
+          </div>
+          <div id="lost-legend-pill" class="legend-chip hidden">
+            <span class="legend-item"><i class="swatch" style="background:#10b981;"></i>המסלול הנכון</span>
+            <span class="legend-item"><i class="swatch" style="background:#f43f5e;"></i>הניסיון האחרון שלך</span>
           </div>
         </div>
+      </div>
 
-        <!-- Grid Size Controls -->
-        <div class="control-section">
-          <span class="section-label">גודל רשת</span>
-          <div class="slider-row">
-            <div class="slider-top">
-              <span class="slider-name">עמודות (רוחב)</span>
-              <span id="val-cols" class="slider-val ltr-num">8</span>
-            </div>
-            <input id="slider-cols" type="range" min="4" max="14" value="8" />
-          </div>
-
-          <div class="slider-row">
-            <div class="slider-top">
-              <span class="slider-name">שורות (גובה)</span>
-              <span id="val-rows" class="slider-val ltr-num">6</span>
-            </div>
-            <input id="slider-rows" type="range" min="4" max="12" value="6" />
-          </div>
+      <!-- Action Buttons Row -->
+      <div class="actions-row">
+        <div class="action-group">
+          <button id="btn-undo" class="btn btn-secondary" type="button" disabled title="ביטול צעד אחרון (Z)">
+            בטל צעד
+          </button>
+          <button id="btn-clear" class="btn btn-secondary" type="button" disabled title="ניקוי המסלול הנוכחי">
+            נקה
+          </button>
+          <button id="btn-hint" class="btn btn-amber" type="button" disabled title="הצגת הנחש למשך שנייה אחת (H)">
+            <span id="btn-hint-label">רמז (2 נותרו)</span>
+          </button>
         </div>
 
-        <!-- Snake Complexity Controls -->
-        <div class="control-section">
-          <span class="section-label">מורכבות הנחש</span>
-          <div class="slider-row">
-            <div class="slider-top">
-              <span class="slider-name">אורך הנחש (מקטעים)</span>
-              <span id="val-length" class="slider-val ltr-num">9</span>
-            </div>
-            <input id="slider-length" type="range" min="3" max="36" value="9" />
-          </div>
+        <div class="action-group">
+          <button id="btn-start-bar" class="btn btn-primary" type="button">
+            התחל
+          </button>
+          <button id="btn-skip-timer" class="btn btn-cyan hidden" type="button">
+            מוכן עכשיו
+          </button>
+          <button id="btn-submit" class="btn btn-emerald" type="button" disabled>
+            בדיקה
+          </button>
+          <button id="btn-retry-same" class="btn btn-cyan hidden" type="button">
+            נסה שוב אותה תבנית
+          </button>
+          <button id="btn-new-round" class="btn btn-primary hidden" type="button">
+            תבנית חדשה
+          </button>
+        </div>
+      </div>
 
-          <div class="slider-row">
-            <div class="slider-top">
-              <span class="slider-name">מספר פניות</span>
-              <span id="val-turns" class="slider-val ltr-num">4</span>
-            </div>
-            <input id="slider-turns" type="range" min="1" max="24" value="4" />
+      <!-- End-of-Round Summary Card -->
+      <div id="round-summary" class="summary-card hidden" aria-live="polite">
+        <div class="summary-header">
+          <div class="summary-title-group">
+            <span class="summary-title">סיכום סיבוב</span>
+            <span id="summary-outcome-badge" class="summary-outcome won">הצלחה!</span>
           </div>
-
-          <div class="slider-row">
-            <div class="slider-top">
-              <span class="slider-name">זמן צפייה</span>
-              <span id="val-time" class="slider-val">5.0 שניות</span>
-            </div>
-            <input id="slider-time" type="range" min="1" max="15" step="0.5" value="5" />
+          <button id="btn-summary-new" class="btn btn-cyan" type="button">
+            תבנית חדשה
+          </button>
+        </div>
+        <div class="summary-metrics">
+          <div class="summary-metric">
+            <span class="summary-metric-label">ניסיונות</span>
+            <span id="summary-attempts" class="summary-metric-val emerald">ניסיונות שנוצלו: 1 מתוך 5</span>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-metric-label">רמזים</span>
+            <span id="summary-hints" class="summary-metric-val amber">רמזים שנוצלו: 0 מתוך 2</span>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-metric-label">דיוק וניקוד</span>
+            <span id="summary-details" class="summary-metric-val cyan">+250 נק׳ (100% דיוק)</span>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- Gameplay Helpers -->
-        <div class="toggle-list">
-          <label class="toggle-item">
-            <span>הדגשת נקודת ההתחלה בשחזור</span>
-            <input id="chk-show-start" type="checkbox" checked />
-          </label>
-          <label class="toggle-item">
-            <span>בדיקה אוטומטית בהשלמת האורך</span>
-            <input id="chk-auto-submit" type="checkbox" />
-          </label>
+    <!-- Settings Sidebar -->
+    <aside class="panel settings-column">
+      <div class="settings-header">
+        <h2 class="settings-title">הגדרות לוח וקושי</h2>
+        <button id="btn-reset-defaults" class="link-btn" type="button">איפוס לברירת מחדל</button>
+      </div>
+
+      <!-- Difficulty Presets -->
+      <div class="control-group">
+        <span class="control-group-title">רמת קושי</span>
+        <div class="preset-grid">
+          <button class="preset-btn" data-preset="easy" type="button">קל</button>
+          <button class="preset-btn active" data-preset="medium" type="button">בינוני</button>
+          <button class="preset-btn" data-preset="hard" type="button">קשה</button>
+          <button class="preset-btn" data-preset="expert" type="button">מומחה</button>
         </div>
+      </div>
 
-        <button id="btn-apply-settings" class="btn-apply">
-          החל הגדרות
-        </button>
-
-        <div class="help-note">
-          <strong>איך מציירים:</strong> גררו או לחצו בין נקודות סמוכות. גרירה אחורה לנקודה הקודמת מבטלת את הצעד האחרון.
+      <!-- Grid Size -->
+      <div class="control-group">
+        <span class="control-group-title">מידות הרשת (ברירת מחדל 8×6)</span>
+        <div class="slider-item">
+          <div class="slider-top">
+            <span class="slider-name">רוחב (עמודות)</span>
+            <span id="val-cols" class="slider-val">8</span>
+          </div>
+          <input id="input-cols" type="range" min="4" max="14" value="8" />
         </div>
-      </aside>
-    </main>
-  </div>
+        <div class="slider-item">
+          <div class="slider-top">
+            <span class="slider-name">גובה (שורות)</span>
+            <span id="val-rows" class="slider-val">6</span>
+          </div>
+          <input id="input-rows" type="range" min="4" max="12" value="6" />
+        </div>
+      </div>
+
+      <!-- Complexity Sliders -->
+      <div class="control-group">
+        <span class="control-group-title">מורכבות הנחש</span>
+        <div class="slider-item">
+          <div class="slider-top">
+            <span class="slider-name">אורך הנחש (מקטעים)</span>
+            <span id="val-length" class="slider-val">9</span>
+          </div>
+          <input id="input-length" type="range" min="4" max="24" value="9" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-top">
+            <span class="slider-name">מספר פניות יעד</span>
+            <span id="val-turns" class="slider-val">4</span>
+          </div>
+          <input id="input-turns" type="range" min="1" max="18" value="4" />
+        </div>
+      </div>
+
+      <!-- Viewing Duration -->
+      <div class="control-group">
+        <span class="control-group-title">זמן ותצוגה</span>
+        <div class="slider-item">
+          <div class="slider-top">
+            <span class="slider-name">זמן צפייה</span>
+            <span id="val-time" class="slider-val">5.0 שנ׳</span>
+          </div>
+          <input id="input-time" type="range" min="1" max="15" step="0.5" value="5" />
+        </div>
+        <label class="toggle-row">
+          <span>הצג נקודת התחלה ירוקה בשחזור</span>
+          <input id="input-show-start" type="checkbox" checked />
+        </label>
+      </div>
+
+      <div class="help-note">
+        <strong>איך משחקים:</strong> לחצו על <strong>התחל סיבוב</strong> (או רווח / Enter),
+        זכרו את מסלול הנחש, ולאחר מכן שחזרו אותו בגרירה או בהקשה בין נקודות.
+        ניתן להשתמש בכפתור <strong>רמז</strong> (או מקש <code>H</code>) עד פעמיים בסיבוב.
+      </div>
+    </aside>
+  </main>
 
   <script>
     (function () {
       'use strict';
 
       // ========================================================================
-      // 1. SOUND SYNTHESIZER (Self-contained Web Audio API, zero external URLs)
+      // 1. WEB AUDIO API SOUND ENGINE (Zero external audio files)
       // ========================================================================
       class SoundFX {
         constructor() {
           this.enabled = true;
           this.ctx = null;
         }
-        ensureCtx() {
+        ensureContext() {
           if (!this.enabled) return null;
           if (!this.ctx) {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) this.ctx = new AudioCtx();
+            if (AudioCtx) {
+              try {
+                this.ctx = new AudioCtx();
+              } catch (_) {
+                this.ctx = null;
+              }
+            }
           }
           if (this.ctx && this.ctx.state === 'suspended') {
             this.ctx.resume().catch(() => {});
           }
           return this.ctx;
         }
-        tone(freq, duration = 0.08, type = 'sine', gainVal = 0.08, delay = 0) {
-          const ctx = this.ensureCtx();
+        tone(freq, duration = 0.08, type = 'sine', gainVal = 0.07, delay = 0) {
+          const ctx = this.ensureContext();
           if (!ctx) return;
           try {
             const now = ctx.currentTime + delay;
@@ -1233,33 +1137,39 @@
             const gain = ctx.createGain();
             osc.type = type;
             osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(gainVal, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.01);
             gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start(now);
-            osc.stop(now + duration + 0.01);
+            osc.stop(now + duration + 0.02);
           } catch (_) {}
         }
         step(index) {
-          this.tone(340 + Math.min(index, 18) * 24, 0.06, 'triangle', 0.07);
+          const base = 340 + Math.min(index, 18) * 24;
+          this.tone(base, 0.06, 'sine', 0.065);
         }
         undo() {
-          this.tone(260, 0.07, 'sine', 0.06);
+          this.tone(260, 0.06, 'triangle', 0.055);
         }
         phaseStart() {
-          this.tone(523.25, 0.1, 'sine', 0.08, 0);
-          this.tone(659.25, 0.14, 'sine', 0.08, 0.08);
+          this.tone(440, 0.08, 'sine', 0.07, 0);
+          this.tone(660, 0.11, 'sine', 0.07, 0.07);
         }
-        recallStart() {
-          this.tone(440, 0.1, 'triangle', 0.08);
+        drawStart() {
+          this.tone(520, 0.09, 'triangle', 0.07);
         }
         tick() {
-          this.tone(780, 0.035, 'sine', 0.03);
+          this.tone(760, 0.035, 'sine', 0.035);
+        }
+        hint() {
+          this.tone(587.33, 0.09, 'sine', 0.08, 0);
+          this.tone(880, 0.14, 'sine', 0.08, 0.07);
         }
         error() {
-          this.tone(190, 0.16, 'sawtooth', 0.08, 0);
-          this.tone(150, 0.22, 'sawtooth', 0.08, 0.12);
+          this.tone(210, 0.14, 'sawtooth', 0.07, 0);
+          this.tone(165, 0.18, 'sawtooth', 0.07, 0.1);
         }
         win() {
           [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
@@ -1271,15 +1181,17 @@
       const sound = new SoundFX();
 
       // ========================================================================
-      // 2. GAME CONFIGURATION & STATE
+      // 2. CONFIGURATION & STATE
       // ========================================================================
       const MAX_ATTEMPTS = 5;
+      const MAX_HINTS = 2;
+      const HINT_DURATION_MS = 1000;
 
       const PRESETS = {
-        easy:   { cols: 6,  rows: 5, length: 6,  turns: 2, displayTime: 5.0 },
-        medium: { cols: 8,  rows: 6, length: 9,  turns: 4, displayTime: 5.0 },
-        hard:   { cols: 10, rows: 8, length: 14, turns: 7, displayTime: 6.0 },
-        expert: { cols: 12, rows: 9, length: 20, turns: 11, displayTime: 7.0 }
+        easy:   { cols: 6,  rows: 5,  length: 6,  turns: 2,  displayTime: 5 },
+        medium: { cols: 8,  rows: 6,  length: 9,  turns: 4,  displayTime: 5 },
+        hard:   { cols: 10, rows: 8,  length: 14, turns: 8,  displayTime: 5 },
+        expert: { cols: 12, rows: 9,  length: 20, turns: 13, displayTime: 6 }
       };
 
       const config = {
@@ -1287,54 +1199,57 @@
         rows: 6,
         length: 9,
         turns: 4,
-        displayTime: 5.0,
-        showStartDot: true,
-        autoSubmit: false
+        displayTime: 5,
+        showStartDot: true
       };
 
       const state = {
-        phase: 'IDLE', // 'IDLE' | 'MEMORIZE' | 'RECALL' | 'WON' | 'LOST'
+        phase: 'IDLE', // 'IDLE' | 'MEMORIZE' | 'DRAW' | 'WON' | 'LOST'
         targetPath: [],
         userPath: [],
         lastFailedPath: [],
-        flashFeedback: null, // { segments: [{a, b, ok}], expiresAt }
+        flashFeedback: null,
         attemptsLeft: MAX_ATTEMPTS,
+        hintsRemaining: MAX_HINTS,
+        hintsUsed: 0,
+        hintActiveUntil: 0,
+        hintRaf: null,
+        lastAccuracyPct: 0,
+        lastPointsGained: 0,
         score: 0,
         streak: 0,
-        solved: 0,
+        isDragging: false,
+        hoverDot: null,
         timerStart: 0,
         timerDuration: 5000,
         timerRaf: null,
-        lastWholeSecond: null,
-        isDragging: false,
-        pointerPos: null,
-        hoverDot: null,
-        gridMetrics: {
-          width: 640,
-          height: 480,
-          offsetX: 60,
-          offsetY: 60,
-          spacing: 60,
-          dotRadius: 6
-        }
+        lastWholeSecond: 5,
+        toastTimer: null,
+        pulseRaf: null
       };
 
       // ========================================================================
-      // 3. DOM ELEMENTS
+      // 3. DOM REFERENCES
       // ========================================================================
       const el = {
-        canvas: document.getElementById('game-canvas'),
         canvasStage: document.getElementById('canvas-stage'),
+        canvas: document.getElementById('game-canvas'),
         startOverlay: document.getElementById('start-overlay'),
-        overlayGrid: document.getElementById('overlay-grid'),
-        overlayTime: document.getElementById('overlay-time'),
+        overlaySeconds: document.getElementById('overlay-seconds'),
         btnOverlayStart: document.getElementById('btn-overlay-start'),
-        canvasToast: document.getElementById('canvas-toast'),
+        toastBanner: document.getElementById('toast-banner'),
         canvasBottomBar: document.getElementById('canvas-bottom-bar'),
         drawHelperPill: document.getElementById('draw-helper-pill'),
         lostLegendPill: document.getElementById('lost-legend-pill'),
+        // Header & Status
+        headerAttempts: document.getElementById('header-attempts'),
+        headerHints: document.getElementById('header-hints'),
+        statStreak: document.getElementById('stat-streak'),
+        statScore: document.getElementById('stat-score'),
         phaseBadge: document.getElementById('phase-badge'),
         statusMsg: document.getElementById('status-message'),
+        hintsPips: document.getElementById('hints-pips'),
+        hintsText: document.getElementById('hints-text'),
         attemptsPips: document.getElementById('attempts-pips'),
         attemptsText: document.getElementById('attempts-text'),
         timerBar: document.getElementById('timer-bar'),
@@ -1342,481 +1257,637 @@
         boardDimLabel: document.getElementById('board-dim-label'),
         boardComplexityLabel: document.getElementById('board-complexity-label'),
         drawProgressPill: document.getElementById('draw-progress-pill'),
-        // Stats
-        statScore: document.getElementById('stat-score'),
-        statStreak: document.getElementById('stat-streak'),
-        statSolved: document.getElementById('stat-solved'),
+        // Summary
+        roundSummary: document.getElementById('round-summary'),
+        summaryOutcomeBadge: document.getElementById('summary-outcome-badge'),
+        summaryAttempts: document.getElementById('summary-attempts'),
+        summaryHints: document.getElementById('summary-hints'),
+        summaryDetails: document.getElementById('summary-details'),
+        btnSummaryNew: document.getElementById('btn-summary-new'),
         // Buttons
         btnSound: document.getElementById('btn-sound'),
         soundLabel: document.getElementById('sound-label'),
-        iconSoundOn: document.getElementById('icon-sound-on'),
-        iconSoundOff: document.getElementById('icon-sound-off'),
         btnResetDefaults: document.getElementById('btn-reset-defaults'),
         btnUndo: document.getElementById('btn-undo'),
         btnClear: document.getElementById('btn-clear'),
+        btnHint: document.getElementById('btn-hint'),
+        btnHintLabel: document.getElementById('btn-hint-label'),
+        btnStartBar: document.getElementById('btn-start-bar'),
         btnSkipTimer: document.getElementById('btn-skip-timer'),
         btnSubmit: document.getElementById('btn-submit'),
-        btnStartBar: document.getElementById('btn-start-bar'),
         btnRetrySame: document.getElementById('btn-retry-same'),
-        btnNextRound: document.getElementById('btn-next-round'),
-        btnNewGame: document.getElementById('btn-new-game'),
-        btnApplySettings: document.getElementById('btn-apply-settings'),
+        btnNewRound: document.getElementById('btn-new-round'),
         // Inputs
         presetBtns: Array.from(document.querySelectorAll('.preset-btn')),
-        sliderCols: document.getElementById('slider-cols'),
-        sliderRows: document.getElementById('slider-rows'),
-        sliderLength: document.getElementById('slider-length'),
-        sliderTurns: document.getElementById('slider-turns'),
-        sliderTime: document.getElementById('slider-time'),
+        inputCols: document.getElementById('input-cols'),
+        inputRows: document.getElementById('input-rows'),
+        inputLength: document.getElementById('input-length'),
+        inputTurns: document.getElementById('input-turns'),
+        inputTime: document.getElementById('input-time'),
+        inputShowStart: document.getElementById('input-show-start'),
         valCols: document.getElementById('val-cols'),
         valRows: document.getElementById('val-rows'),
         valLength: document.getElementById('val-length'),
         valTurns: document.getElementById('val-turns'),
-        valTime: document.getElementById('val-time'),
-        chkShowStart: document.getElementById('chk-show-start'),
-        chkAutoSubmit: document.getElementById('chk-auto-submit')
+        valTime: document.getElementById('val-time')
       };
 
       const ctx = el.canvas.getContext('2d');
 
       // ========================================================================
-      // 4. PATH GENERATION (Warnsdorff-guided randomized DFS with safe fallback)
+      // 4. DIVERSE 4-ARCHETYPE SNAKE PATH GENERATOR
       // ========================================================================
       const DIRS = [
-        { dc: 1, dr: 0 },
-        { dc: -1, dr: 0 },
-        { dc: 0, dr: 1 },
-        { dc: 0, dr: -1 }
+        { dx: 1, dy: 0 },
+        { dx: -1, dy: 0 },
+        { dx: 0, dy: 1 },
+        { dx: 0, dy: -1 }
       ];
 
+      const recentSignatures = [];
+
       function countTurns(path) {
-        if (!path || path.length < 3) return 0;
+        if (path.length < 3) return 0;
         let turns = 0;
         for (let i = 1; i < path.length - 1; i++) {
-          const dc1 = path[i].c - path[i - 1].c;
-          const dr1 = path[i].r - path[i - 1].r;
-          const dc2 = path[i + 1].c - path[i].c;
-          const dr2 = path[i + 1].r - path[i].r;
-          if (dc1 !== dc2 || dr1 !== dr2) turns++;
+          const dx1 = path[i].x - path[i - 1].x;
+          const dy1 = path[i].y - path[i - 1].y;
+          const dx2 = path[i + 1].x - path[i].x;
+          const dy2 = path[i + 1].y - path[i].y;
+          if (dx1 !== dx2 || dy1 !== dy2) turns++;
         }
         return turns;
       }
 
-      function generateSnakePattern(cols, rows, targetSegments, targetTurns) {
-        const totalNodes = cols * rows;
-        const maxSegments = Math.max(2, totalNodes - 1);
-        const desiredSegments = Math.min(targetSegments, maxSegments);
-        const desiredNodes = desiredSegments + 1;
-        const desiredTurns = Math.min(targetTurns, Math.max(0, desiredSegments - 1));
-
-        let bestPath = null;
-        let bestScore = -Infinity;
-
-        const maxRestarts = 45;
-        for (let attempt = 0; attempt < maxRestarts; attempt++) {
-          const startC = Math.floor(Math.random() * cols);
-          const startR = Math.floor(Math.random() * rows);
-          const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
-          visited[startR][startC] = true;
-
-          const path = [{ c: startC, r: startR }];
-          let backtrackBudget = 250;
-
-          function dfs(turnsSoFar) {
-            if (path.length === desiredNodes) {
-              return true;
-            }
-            if (backtrackBudget-- <= 0) {
-              return false;
-            }
-
-            const curr = path[path.length - 1];
-            const prev = path.length >= 2 ? path[path.length - 2] : null;
-            const prevDc = prev ? curr.c - prev.c : null;
-            const prevDr = prev ? curr.r - prev.r : null;
-
-            const remainingSegments = desiredNodes - path.length;
-            const neededTurns = desiredTurns - turnsSoFar;
-
-            const candidates = [];
-            for (const d of DIRS) {
-              const nc = curr.c + d.dc;
-              const nr = curr.r + d.dr;
-              if (nc < 0 || nc >= cols || nr < 0 || nr >= rows || visited[nr][nc]) continue;
-
-              const isTurn = prev !== null && (d.dc !== prevDc || d.dr !== prevDr);
-              const nextTurns = turnsSoFar + (isTurn ? 1 : 0);
-
-              if (nextTurns > desiredTurns) continue;
-              if (nextTurns + (remainingSegments - 1) < desiredTurns) continue;
-
-              let exits = 0;
-              for (const nd of DIRS) {
-                const ec = nc + nd.dc;
-                const er = nr + nd.dr;
-                if (ec >= 0 && ec < cols && er >= 0 && er < rows && !visited[er][ec]) {
-                  exits++;
-                }
-              }
-
-              const wantTurnNow = neededTurns > 0 && (neededTurns / remainingSegments) >= Math.random();
-              const turnMatchBonus = (isTurn === wantTurnNow) ? 4 : 0;
-              const priority = exits * 2 + turnMatchBonus + Math.random() * 2.5;
-
-              candidates.push({ nc, nr, nextTurns, priority });
-            }
-
-            candidates.sort((a, b) => b.priority - a.priority);
-
-            for (const cand of candidates) {
-              visited[cand.nr][cand.nc] = true;
-              path.push({ c: cand.nc, r: cand.nr });
-
-              if (dfs(cand.nextTurns)) return true;
-
-              path.pop();
-              visited[cand.nr][cand.nc] = false;
-            }
-
-            return false;
-          }
-
-          if (dfs(0) && path.length === desiredNodes) {
-            return path;
-          }
-
-          if (path.length > 2) {
-            const t = countTurns(path);
-            const score = path.length * 10 - Math.abs(t - desiredTurns) * 3;
-            if (score > bestScore) {
-              bestScore = score;
-              bestPath = path.slice();
-            }
-          }
-        }
-
-        if (bestPath && bestPath.length >= 3) {
-          return bestPath;
-        }
-        const fallback = [];
-        for (let r = 0; r < rows && fallback.length < desiredNodes; r++) {
-          if (r % 2 === 0) {
-            for (let c = 0; c < cols && fallback.length < desiredNodes; c++) {
-              fallback.push({ c, r });
-            }
+      // Relative turn-direction signature (S = straight, L = left, R = right)
+      // Invariant to position and 90-degree rotations so shifted copies are caught.
+      function getTurnSignature(path) {
+        if (path.length < 3) return '';
+        let sig = '';
+        for (let i = 1; i < path.length - 1; i++) {
+          const dx1 = path[i].x - path[i - 1].x;
+          const dy1 = path[i].y - path[i - 1].y;
+          const dx2 = path[i + 1].x - path[i].x;
+          const dy2 = path[i + 1].y - path[i].y;
+          if (dx1 === dx2 && dy1 === dy2) {
+            sig += 'S';
           } else {
-            for (let c = cols - 1; c >= 0 && fallback.length < desiredNodes; c--) {
-              fallback.push({ c, r });
-            }
+            const cross = dx1 * dy2 - dy1 * dx2;
+            sig += cross > 0 ? 'R' : 'L';
           }
         }
-        return fallback;
+        return sig;
       }
 
-      // ========================================================================
-      // 5. RESPONSIVE CANVAS SIZING & DPI SCALING (LTR coordinates, sandbox-safe)
-      // ========================================================================
-      function computeGridMetrics(cssWidth, cssHeight) {
-        const padX = Math.max(28, Math.min(54, cssWidth * 0.08));
-        const padTop = Math.max(46, Math.min(64, cssHeight * 0.14));
-        const padBottom = Math.max(42, Math.min(56, cssHeight * 0.12));
+      function measureCrowdingAndSpread(path, cols, rows) {
+        const nodeSet = new Set(path.map((p) => `${p.x},${p.y}`));
+        let selfAdjacency = 0;
+        let edgeTouches = 0;
+        let minX = cols, maxX = 0, minY = rows, maxY = 0;
 
-        const availW = Math.max(120, cssWidth - padX * 2);
-        const availH = Math.max(120, cssHeight - padTop - padBottom);
+        for (let i = 0; i < path.length; i++) {
+          const p = path[i];
+          if (p.x < minX) minX = p.x;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.y > maxY) maxY = p.y;
 
-        const stepX = config.cols > 1 ? availW / (config.cols - 1) : availW;
-        const stepY = config.rows > 1 ? availH / (config.rows - 1) : availH;
-        const spacing = Math.max(18, Math.min(stepX, stepY));
+          if (p.x === 0 || p.x === cols - 1 || p.y === 0 || p.y === rows - 1) {
+            edgeTouches++;
+          }
 
-        const gridW = spacing * (config.cols - 1);
-        const gridH = spacing * (config.rows - 1);
+          for (const d of DIRS) {
+            const nx = p.x + d.dx;
+            const ny = p.y + d.dy;
+            const key = `${nx},${ny}`;
+            if (!nodeSet.has(key)) continue;
+            const prev = i > 0 ? path[i - 1] : null;
+            const next = i < path.length - 1 ? path[i + 1] : null;
+            const isConnected =
+              (prev && prev.x === nx && prev.y === ny) ||
+              (next && next.x === nx && next.y === ny);
+            if (!isConnected) selfAdjacency++;
+          }
+        }
 
-        const offsetX = (cssWidth - gridW) / 2;
-        const offsetY = padTop + (availH - gridH) / 2;
-        const dotRadius = Math.max(3.5, Math.min(7.5, spacing * 0.13));
-
+        const spanX = (maxX - minX + 1) / Math.max(1, cols);
+        const spanY = (maxY - minY + 1) / Math.max(1, rows);
         return {
-          width: cssWidth,
-          height: cssHeight,
-          offsetX,
-          offsetY,
-          spacing,
-          dotRadius
+          selfAdjacency: selfAdjacency / 2,
+          edgeRatio: edgeTouches / path.length,
+          spread: (spanX + spanY) / 2
         };
       }
 
+      function generateCandidateWithArchetype(cols, rows, segments, desiredTurns, archetype) {
+        const targetNodes = segments + 1;
+        const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
+
+        let startX = Math.floor(Math.random() * cols);
+        let startY = Math.floor(Math.random() * rows);
+
+        if (archetype === 'spiral_out' || archetype === 'sprawl') {
+          const cx = Math.floor(cols / 2);
+          const cy = Math.floor(rows / 2);
+          const jitterX = Math.floor(Math.random() * 3) - 1;
+          const jitterY = Math.floor(Math.random() * 3) - 1;
+          startX = Math.max(0, Math.min(cols - 1, cx + jitterX));
+          startY = Math.max(0, Math.min(rows - 1, cy + jitterY));
+        }
+
+        const path = [{ x: startX, y: startY }];
+        visited[startY][startX] = true;
+
+        let backtracks = 0;
+        const maxBacktracks = 150;
+        let lastTurnSign = Math.random() < 0.5 ? 1 : -1;
+
+        function dfs(turnsSoFar, runLength) {
+          if (path.length === targetNodes) return true;
+          if (backtracks > maxBacktracks) return false;
+
+          const curr = path[path.length - 1];
+          const prev = path.length >= 2 ? path[path.length - 2] : null;
+          const prevDx = prev ? curr.x - prev.x : 0;
+          const prevDy = prev ? curr.y - prev.y : 0;
+          const remainingSegs = targetNodes - path.length;
+
+          const candidates = [];
+          for (const d of DIRS) {
+            const nx = curr.x + d.dx;
+            const ny = curr.y + d.dy;
+            if (nx < 0 || nx >= cols || ny < 0 || ny >= rows || visited[ny][nx]) continue;
+
+            const isTurn = prev !== null && (d.dx !== prevDx || d.dy !== prevDy);
+            const nextTurns = turnsSoFar + (isTurn ? 1 : 0);
+
+            if (nextTurns > desiredTurns + 1) continue;
+            if (nextTurns + (remainingSegs - 1) < desiredTurns - 1) continue;
+
+            let visitedNeighbors = 0;
+            let freeNeighbors = 0;
+            for (const nd of DIRS) {
+              const nnx = nx + nd.dx;
+              const nny = ny + nd.dy;
+              if (nnx >= 0 && nnx < cols && nny >= 0 && nny < rows) {
+                if (visited[nny][nnx]) visitedNeighbors++;
+                else freeNeighbors++;
+              }
+            }
+
+            if (freeNeighbors === 0 && path.length + 1 < targetNodes) continue;
+
+            const turnsNeeded = desiredTurns - turnsSoFar;
+            let weight = Math.random() * 3.0;
+
+            if (turnsNeeded <= 0 && isTurn) weight += 6.5;
+            if (turnsNeeded >= remainingSegs && !isTurn) weight += 6.5;
+
+            const isBorder = nx === 0 || nx === cols - 1 || ny === 0 || ny === rows - 1;
+            const cross = prev ? prevDx * d.dy - prevDy * d.dx : 0;
+
+            if (archetype === 'zigzag') {
+              if (isTurn && turnsNeeded > 0) {
+                weight -= 2.8;
+                if (cross !== 0 && Math.sign(cross) === -lastTurnSign) {
+                  weight -= 1.8; // Alternating L/R steps
+                }
+              } else if (!isTurn && runLength >= 2 && turnsNeeded > 0) {
+                weight += 2.4;
+              }
+              weight += visitedNeighbors * 1.4;
+            } else if (archetype === 'runner') {
+              if (!isTurn && runLength < 3 && turnsNeeded < remainingSegs) {
+                weight -= 2.8; // Long straight segments
+              } else if (isTurn && runLength >= 3 && turnsNeeded > 0) {
+                weight -= 2.6; // Crisp 90-degree turn after straight run
+              }
+              weight += visitedNeighbors * 1.7;
+            } else if (archetype === 'sprawl') {
+              weight += visitedNeighbors * 3.8; // Avoid self-crowding
+              if (isBorder) weight += 2.8;      // Stay open across the interior
+              if (turnsNeeded > 0 && isTurn && runLength >= 2) weight -= 1.5;
+            } else if (archetype === 'spiral_out') {
+              const cx = (cols - 1) / 2;
+              const cy = (rows - 1) / 2;
+              const distFromCenter = Math.hypot(nx - cx, ny - cy);
+              weight += distFromCenter * 0.45;
+              if (cross !== 0 && Math.sign(cross) === lastTurnSign && turnsNeeded > 0) {
+                weight -= 2.1; // Outward winding
+              }
+              weight += visitedNeighbors * 1.6;
+            }
+
+            candidates.push({
+              nx,
+              ny,
+              nextTurns,
+              nextRun: isTurn ? 1 : runLength + 1,
+              turnSign: cross !== 0 ? Math.sign(cross) : lastTurnSign,
+              weight
+            });
+          }
+
+          candidates.sort((a, b) => a.weight - b.weight);
+
+          for (const cand of candidates) {
+            const prevSign = lastTurnSign;
+            lastTurnSign = cand.turnSign;
+            visited[cand.ny][cand.nx] = true;
+            path.push({ x: cand.nx, y: cand.ny });
+            if (dfs(cand.nextTurns, cand.nextRun)) return true;
+            path.pop();
+            visited[cand.ny][cand.nx] = false;
+            lastTurnSign = prevSign;
+            backtracks++;
+          }
+          return false;
+        }
+
+        dfs(0, 1);
+        return path;
+      }
+
+      function generateSnakePattern(cols, rows, targetSegments, targetTurns) {
+        const maxPossibleSegments = cols * rows - 1;
+        const segments = Math.max(2, Math.min(targetSegments, maxPossibleSegments));
+        const desiredTurns = Math.max(0, Math.min(targetTurns, segments - 1));
+
+        const archetypes = ['zigzag', 'runner', 'sprawl', 'spiral_out'];
+        const primaryArchetype = archetypes[Math.floor(Math.random() * archetypes.length)];
+
+        let bestPath = null;
+        let bestPenalty = Infinity;
+
+        for (let i = 0; i < 28; i++) {
+          const arch = i < 16 ? primaryArchetype : archetypes[i % archetypes.length];
+          const candidate = generateCandidateWithArchetype(
+            cols,
+            rows,
+            segments,
+            desiredTurns,
+            arch
+          );
+
+          if (!candidate || candidate.length < 2) continue;
+
+          const lenDiff = Math.abs((candidate.length - 1) - segments);
+          const turnDiff = Math.abs(countTurns(candidate) - desiredTurns);
+          const stats = measureCrowdingAndSpread(candidate, cols, rows);
+          const sig = getTurnSignature(candidate);
+          const isDuplicateShape = recentSignatures.includes(sig) ? 1 : 0;
+
+          const penalty =
+            lenDiff * 25 +
+            turnDiff * 4.5 +
+            stats.selfAdjacency * 2.4 +
+            stats.edgeRatio * 2.0 -
+            stats.spread * 2.5 +
+            isDuplicateShape * 22 +
+            Math.random() * 1.4;
+
+          if (penalty < bestPenalty) {
+            bestPenalty = penalty;
+            bestPath = candidate.slice();
+          }
+        }
+
+        const chosen = bestPath || [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }];
+        const chosenSig = getTurnSignature(chosen);
+        if (chosenSig) {
+          recentSignatures.push(chosenSig);
+          if (recentSignatures.length > 4) recentSignatures.shift();
+        }
+        return chosen;
+      }
+
+      // ========================================================================
+      // 5. CANVAS METRICS & RENDERING
+      // ========================================================================
+      let canvasMetrics = {
+        width: 640,
+        height: 440,
+        cellSize: 56,
+        offsetX: 60,
+        offsetY: 50,
+        dotRadius: 6
+      };
+
       function resizeCanvas() {
         const rect = el.canvasStage.getBoundingClientRect();
-        const cssWidth = rect && rect.width > 40 ? Math.floor(rect.width) : 640;
-        const cssHeight = rect && rect.height > 40 ? Math.floor(rect.height) : 480;
+        const width = Math.max(280, Math.floor(rect.width || 640));
+        const height = Math.max(260, Math.floor(rect.height || 440));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        el.canvas.width = Math.round(cssWidth * dpr);
-        el.canvas.height = Math.round(cssHeight * dpr);
-
+        el.canvas.width = Math.floor(width * dpr);
+        el.canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        state.gridMetrics = computeGridMetrics(cssWidth, cssHeight);
+
+        const padX = Math.max(34, width * 0.08);
+        const padTop = Math.max(46, height * 0.13);
+        const padBottom = Math.max(42, height * 0.11);
+
+        const availW = Math.max(120, width - padX * 2);
+        const availH = Math.max(120, height - (padTop + padBottom));
+
+        const stepX = config.cols > 1 ? availW / (config.cols - 1) : availW;
+        const stepY = config.rows > 1 ? availH / (config.rows - 1) : availH;
+        const cellSize = Math.max(20, Math.min(stepX, stepY));
+
+        const gridW = (config.cols - 1) * cellSize;
+        const gridH = (config.rows - 1) * cellSize;
+
+        canvasMetrics = {
+          width,
+          height,
+          cellSize,
+          offsetX: (width - gridW) / 2,
+          offsetY: padTop + (availH - gridH) / 2,
+          dotRadius: Math.max(4.5, Math.min(8.5, cellSize * 0.13))
+        };
+
         renderCanvas();
       }
 
       function dotToPixel(dot) {
-        const m = state.gridMetrics;
         return {
-          x: m.offsetX + dot.c * m.spacing,
-          y: m.offsetY + dot.r * m.spacing
+          px: canvasMetrics.offsetX + dot.x * canvasMetrics.cellSize,
+          py: canvasMetrics.offsetY + dot.y * canvasMetrics.cellSize
         };
       }
 
-      function pixelToNearestDot(px, py) {
-        const m = state.gridMetrics;
-        const c = Math.round((px - m.offsetX) / m.spacing);
-        const r = Math.round((py - m.offsetY) / m.spacing);
-        if (c < 0 || c >= config.cols || r < 0 || r >= config.rows) return null;
+      function pixelToDot(clientX, clientY, snapMultiplier = 0.46) {
+        const rect = el.canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
 
-        const center = dotToPixel({ c, r });
-        const dist = Math.hypot(px - center.x, py - center.y);
-        const hitRadius = Math.max(16, m.spacing * 0.44);
-        return dist <= hitRadius ? { c, r } : null;
+        const gx = Math.round((x - canvasMetrics.offsetX) / canvasMetrics.cellSize);
+        const gy = Math.round((y - canvasMetrics.offsetY) / canvasMetrics.cellSize);
+
+        if (gx < 0 || gx >= config.cols || gy < 0 || gy >= config.rows) return null;
+
+        const center = dotToPixel({ x: gx, y: gy });
+        const dist = Math.hypot(x - center.px, y - center.py);
+        if (dist <= canvasMetrics.cellSize * snapMultiplier) {
+          return { x: gx, y: gy };
+        }
+        return null;
       }
 
-      // ========================================================================
-      // 6. CANVAS RENDERING ENGINE
-      // ========================================================================
-      function drawPathPolyline(path, options) {
+      function drawPathPolyline(path, opts) {
         if (!path || path.length < 2) return;
-        const {
-          strokeStyle = '#38bdf8',
-          lineWidth = 6,
-          glowColor = null,
-          glowBlur = 14,
-          dashed = false,
-          alpha = 1
-        } = options;
-
         ctx.save();
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = opts.alpha !== undefined ? opts.alpha : 1;
+        ctx.strokeStyle = opts.strokeStyle;
+        ctx.lineWidth = opts.lineWidth;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.lineWidth = lineWidth;
-        ctx.strokeStyle = strokeStyle;
-        if (dashed) {
-          ctx.setLineDash([8, 7]);
+        if (opts.glowColor) {
+          ctx.shadowColor = opts.glowColor;
+          ctx.shadowBlur = opts.glowBlur || 12;
         }
-        if (glowColor) {
-          ctx.shadowColor = glowColor;
-          ctx.shadowBlur = glowBlur;
-        }
-
         ctx.beginPath();
-        const first = dotToPixel(path[0]);
-        ctx.moveTo(first.x, first.y);
+        const start = dotToPixel(path[0]);
+        ctx.moveTo(start.px, start.py);
         for (let i = 1; i < path.length; i++) {
           const pt = dotToPixel(path[i]);
-          ctx.lineTo(pt.x, pt.y);
+          ctx.lineTo(pt.px, pt.py);
         }
         ctx.stroke();
         ctx.restore();
       }
 
-      function drawEndpointMarker(dot, color, pulse = false) {
-        if (!dot) return;
-        const pt = dotToPixel(dot);
-        const r = state.gridMetrics.dotRadius;
-
+      function drawDirectionalChevrons(path, color) {
+        if (!path || path.length < 2) return;
         ctx.save();
-        if (pulse) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const size = Math.max(4, canvasMetrics.dotRadius * 0.75);
+
+        for (let i = 0; i < path.length - 1; i++) {
+          const p1 = dotToPixel(path[i]);
+          const p2 = dotToPixel(path[i + 1]);
+          const mx = (p1.px + p2.px) / 2;
+          const my = (p1.py + p2.py) / 2;
+          const angle = Math.atan2(p2.py - p1.py, p2.px - p1.px);
+
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(angle);
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, r + 7, 0, Math.PI * 2);
-          ctx.fillStyle = color;
-          ctx.globalAlpha = 0.24;
-          ctx.fill();
+          ctx.moveTo(-size * 0.6, -size * 0.75);
+          ctx.lineTo(size * 0.6, 0);
+          ctx.lineTo(-size * 0.6, size * 0.75);
+          ctx.stroke();
+          ctx.restore();
         }
+        ctx.restore();
+      }
+
+      function drawEndpointMarker(dot, color, isStart, pulseScale = 1) {
+        if (!dot) return;
+        const { px, py } = dotToPixel(dot);
+        const r = canvasMetrics.dotRadius;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, r * 1.9 * pulseScale, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.25;
+        ctx.fill();
+
         ctx.globalAlpha = 1;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, r + 2.5, 0, Math.PI * 2);
+        ctx.arc(px, py, r * 1.15, 0, Math.PI * 2);
         ctx.fillStyle = color;
         ctx.fill();
 
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, Math.max(2, r * 0.45), 0, Math.PI * 2);
-        ctx.fillStyle = '#0b0f19';
-        ctx.fill();
+        if (isStart) {
+          ctx.beginPath();
+          ctx.arc(px, py, r * 0.45, 0, Math.PI * 2);
+          ctx.fillStyle = '#041322';
+          ctx.fill();
+        }
         ctx.restore();
       }
 
       function renderCanvas() {
-        const m = state.gridMetrics;
-        if (!m) return;
+        const m = canvasMetrics;
+        const now = performance.now();
+        const pulse = 1 + 0.16 * Math.sin(now / 180);
 
         ctx.clearRect(0, 0, m.width, m.height);
 
         // Subtle grid guide lines
         ctx.save();
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
         ctx.lineWidth = 1;
         for (let c = 0; c < config.cols; c++) {
-          const x = m.offsetX + c * m.spacing;
+          const x = m.offsetX + c * m.cellSize;
           ctx.beginPath();
           ctx.moveTo(x, m.offsetY);
-          ctx.lineTo(x, m.offsetY + (config.rows - 1) * m.spacing);
+          ctx.lineTo(x, m.offsetY + (config.rows - 1) * m.cellSize);
           ctx.stroke();
         }
         for (let r = 0; r < config.rows; r++) {
-          const y = m.offsetY + r * m.spacing;
+          const y = m.offsetY + r * m.cellSize;
           ctx.beginPath();
           ctx.moveTo(m.offsetX, y);
-          ctx.lineTo(m.offsetX + (config.cols - 1) * m.spacing, y);
+          ctx.lineTo(m.offsetX + (config.cols - 1) * m.cellSize, y);
           ctx.stroke();
         }
         ctx.restore();
 
-        // Draw target path during MEMORIZE, WON, or LOST
-        if (state.phase === 'MEMORIZE' && state.targetPath.length >= 2) {
-          drawPathPolyline(state.targetPath, {
-            strokeStyle: '#38bdf8',
+        // Draw grid dots
+        for (let r = 0; r < config.rows; r++) {
+          for (let c = 0; c < config.cols; c++) {
+            const { px, py } = dotToPixel({ x: c, y: r });
+            const isHovered =
+              state.phase === 'DRAW' &&
+              state.hoverDot &&
+              state.hoverDot.x === c &&
+              state.hoverDot.y === r;
+
+            ctx.save();
+            if (isHovered) {
+              ctx.beginPath();
+              ctx.arc(px, py, m.dotRadius * 1.85, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(129, 140, 248, 0.25)';
+              ctx.fill();
+            }
+            ctx.beginPath();
+            ctx.arc(px, py, m.dotRadius * 0.72, 0, Math.PI * 2);
+            ctx.fillStyle = isHovered ? '#c7d2fe' : 'rgba(148, 163, 184, 0.45)';
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        const isHintPeeking = state.phase === 'DRAW' && now < state.hintActiveUntil;
+
+        // Draw user's path during DRAW
+        if (state.phase === 'DRAW' && state.userPath.length >= 2) {
+          drawPathPolyline(state.userPath, {
+            strokeStyle: '#818cf8',
             lineWidth: Math.max(5, m.dotRadius * 1.15),
-            glowColor: 'rgba(56, 189, 248, 0.65)',
-            glowBlur: 16
+            glowColor: 'rgba(129, 140, 248, 0.6)',
+            glowBlur: 14,
+            alpha: isHintPeeking ? 0.45 : 1
           });
+        }
+
+        // Draw target snake during MEMORIZE, active HINT peek, WON, or LOST
+        if ((state.phase === 'MEMORIZE' || isHintPeeking) && state.targetPath.length >= 2) {
+          drawPathPolyline(state.targetPath, {
+            strokeStyle: isHintPeeking ? '#f59e0b' : '#38bdf8',
+            lineWidth: Math.max(5, m.dotRadius * 1.15),
+            glowColor: isHintPeeking ? 'rgba(245, 158, 11, 0.75)' : 'rgba(56, 189, 248, 0.65)',
+            glowBlur: 16,
+            alpha: isHintPeeking ? 0.94 : 1
+          });
+          drawDirectionalChevrons(
+            state.targetPath,
+            isHintPeeking ? 'rgba(254, 243, 199, 0.85)' : 'rgba(224, 242, 254, 0.75)'
+          );
         } else if (state.phase === 'WON' && state.targetPath.length >= 2) {
           drawPathPolyline(state.targetPath, {
             strokeStyle: '#10b981',
             lineWidth: Math.max(5.5, m.dotRadius * 1.2),
-            glowColor: 'rgba(16, 185, 129, 0.7)',
-            glowBlur: 18
+            glowColor: 'rgba(16, 185, 129, 0.65)',
+            glowBlur: 16
           });
         } else if (state.phase === 'LOST' && state.targetPath.length >= 2) {
-          // Original target snake in cyan
-          drawPathPolyline(state.targetPath, {
-            strokeStyle: '#38bdf8',
-            lineWidth: Math.max(5, m.dotRadius * 1.15),
-            glowColor: 'rgba(56, 189, 248, 0.55)',
-            glowBlur: 14
-          });
-          // User's last failed attempt in dashed rose
           if (state.lastFailedPath.length >= 2) {
             drawPathPolyline(state.lastFailedPath, {
               strokeStyle: '#f43f5e',
-              lineWidth: Math.max(3.5, m.dotRadius * 0.8),
-              dashed: true,
-              alpha: 0.92
+              lineWidth: Math.max(4, m.dotRadius * 0.95),
+              alpha: 0.75
             });
           }
-        }
-
-        // Draw user's active path during RECALL
-        if (state.phase === 'RECALL' && state.userPath.length >= 2) {
-          drawPathPolyline(state.userPath, {
-            strokeStyle: '#818cf8',
-            lineWidth: Math.max(5, m.dotRadius * 1.1),
-            glowColor: 'rgba(129, 140, 248, 0.55)',
-            glowBlur: 12
+          drawPathPolyline(state.targetPath, {
+            strokeStyle: '#10b981',
+            lineWidth: Math.max(5.5, m.dotRadius * 1.2),
+            glowColor: 'rgba(16, 185, 129, 0.65)',
+            glowBlur: 16
           });
         }
 
-        // Elastic rubber-band preview line while dragging
-        if (
-          state.phase === 'RECALL' &&
-          state.isDragging &&
-          state.userPath.length >= 1 &&
-          state.pointerPos
-        ) {
-          const tail = dotToPixel(state.userPath[state.userPath.length - 1]);
-          ctx.save();
-          ctx.strokeStyle = 'rgba(129, 140, 248, 0.45)';
-          ctx.lineWidth = 3;
-          ctx.setLineDash([5, 5]);
-          ctx.beginPath();
-          ctx.moveTo(tail.x, tail.y);
-          ctx.lineTo(state.pointerPos.x, state.pointerPos.y);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Segment-level error flash overlay on wrong attempt
-        if (state.flashFeedback && performance.now() < state.flashFeedback.expiresAt) {
+        // Temporary segment-by-segment error flash
+        if (state.flashFeedback && now < state.flashFeedback.expiresAt) {
           for (const seg of state.flashFeedback.segments) {
             drawPathPolyline([seg.a, seg.b], {
               strokeStyle: seg.ok ? '#10b981' : '#f43f5e',
               lineWidth: Math.max(6, m.dotRadius * 1.25),
-              glowColor: seg.ok ? 'rgba(16, 185, 129, 0.6)' : 'rgba(244, 63, 94, 0.75)',
-              glowBlur: 14
+              alpha: 0.9
             });
           }
-        } else if (state.flashFeedback) {
-          state.flashFeedback = null;
         }
 
-        // Draw grid dots
-        const visitedSet = new Set(state.userPath.map((p) => `${p.c},${p.r}`));
-        for (let r = 0; r < config.rows; r++) {
-          for (let c = 0; c < config.cols; c++) {
-            const pt = dotToPixel({ c, r });
-            const isVisited = state.phase === 'RECALL' && visitedSet.has(`${c},${r}`);
-            const isHovered =
-              state.phase === 'RECALL' &&
-              state.hoverDot &&
-              state.hoverDot.c === c &&
-              state.hoverDot.r === r;
-
-            if (isHovered) {
-              ctx.beginPath();
-              ctx.arc(pt.x, pt.y, m.dotRadius + 6, 0, Math.PI * 2);
-              ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
-              ctx.fill();
-            }
-
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, isVisited ? m.dotRadius + 1 : m.dotRadius, 0, Math.PI * 2);
-            ctx.fillStyle = isVisited ? '#a5b4fc' : 'rgba(148, 163, 184, 0.42)';
-            ctx.fill();
+        // Endpoint markers
+        if ((state.phase === 'MEMORIZE' || isHintPeeking) && state.targetPath.length >= 2) {
+          drawEndpointMarker(state.targetPath[0], '#10b981', true, pulse);
+          drawEndpointMarker(
+            state.targetPath[state.targetPath.length - 1],
+            isHintPeeking ? '#f59e0b' : '#38bdf8',
+            false,
+            1
+          );
+          if (state.phase === 'DRAW' && state.userPath.length >= 1) {
+            drawEndpointMarker(state.userPath[state.userPath.length - 1], '#818cf8', false, 1);
           }
-        }
-
-        // Highlight starting dot & tail dot appropriately
-        if (state.phase === 'MEMORIZE' && state.targetPath.length >= 2) {
-          drawEndpointMarker(state.targetPath[0], '#10b981', true);
-          drawEndpointMarker(state.targetPath[state.targetPath.length - 1], '#38bdf8', false);
-        } else if (state.phase === 'RECALL') {
+        } else if (state.phase === 'DRAW') {
           if (config.showStartDot && state.targetPath.length >= 1) {
-            drawEndpointMarker(state.targetPath[0], '#10b981', true);
+            drawEndpointMarker(state.targetPath[0], '#10b981', true, 1);
           }
           if (state.userPath.length >= 1) {
-            drawEndpointMarker(state.userPath[state.userPath.length - 1], '#818cf8', false);
+            drawEndpointMarker(state.userPath[state.userPath.length - 1], '#818cf8', false, 1);
           }
         } else if ((state.phase === 'WON' || state.phase === 'LOST') && state.targetPath.length >= 2) {
-          drawEndpointMarker(state.targetPath[0], '#10b981', true);
-          drawEndpointMarker(state.targetPath[state.targetPath.length - 1], '#38bdf8', false);
+          drawEndpointMarker(state.targetPath[0], '#10b981', true, 1);
+          drawEndpointMarker(state.targetPath[state.targetPath.length - 1], '#10b981', false, 1);
         }
       }
 
       // ========================================================================
-      // 7. GAME FLOW & STATE TRANSITIONS
+      // 6. GAME FLOW & TIMERS
       // ========================================================================
-      let toastTimeout = null;
-      function showToast(message, variant = 'info') {
-        clearTimeout(toastTimeout);
-        el.canvasToast.textContent = message;
-        el.canvasToast.className = `canvas-toast toast-${variant} show`;
-        toastTimeout = setTimeout(() => {
-          el.canvasToast.classList.remove('show');
-        }, 2500);
+      function showToast(text, type = 'info') {
+        clearTimeout(state.toastTimer);
+        el.toastBanner.textContent = text;
+        el.toastBanner.className = `toast-banner toast-${type}`;
+        state.toastTimer = setTimeout(() => {
+          el.toastBanner.classList.add('hidden');
+        }, 2200);
+      }
+
+      function updateBoardBadges() {
+        const segs = state.targetPath.length >= 2 ? state.targetPath.length - 1 : config.length;
+        const turns = state.targetPath.length >= 2 ? countTurns(state.targetPath) : config.turns;
+        el.boardDimLabel.textContent = `רשת ${config.cols}×${config.rows}`;
+        el.boardComplexityLabel.textContent = `אורך ${segs} · ${turns} פניות`;
+        el.overlaySeconds.textContent = config.displayTime.toFixed(1);
       }
 
       function prepareIdleState() {
         cancelAnimationFrame(state.timerRaf);
+        cancelAnimationFrame(state.hintRaf);
         state.phase = 'IDLE';
         state.targetPath = [];
         state.userPath = [];
         state.lastFailedPath = [];
         state.flashFeedback = null;
         state.attemptsLeft = MAX_ATTEMPTS;
+        state.hintsRemaining = MAX_HINTS;
+        state.hintsUsed = 0;
+        state.hintActiveUntil = 0;
+        state.lastAccuracyPct = 0;
+        state.lastPointsGained = 0;
         state.isDragging = false;
 
+        el.timerBar.classList.remove('hint-mode');
         el.timerBar.style.width = '100%';
         el.timerLabel.textContent = `${config.displayTime.toFixed(1)} שנ׳`;
-        el.overlayGrid.textContent = `${config.cols}×${config.rows}`;
-        el.overlayTime.textContent = `${config.displayTime.toFixed(1)} שניות`;
 
         updateBoardBadges();
         updateHUD();
@@ -1825,6 +1896,7 @@
 
       function startNewRound(reuseExistingPattern = false) {
         cancelAnimationFrame(state.timerRaf);
+        cancelAnimationFrame(state.hintRaf);
 
         if (!reuseExistingPattern || state.targetPath.length < 2) {
           state.targetPath = generateSnakePattern(
@@ -1840,11 +1912,17 @@
         state.lastFailedPath = [];
         state.flashFeedback = null;
         state.attemptsLeft = MAX_ATTEMPTS;
+        state.hintsRemaining = MAX_HINTS;
+        state.hintsUsed = 0;
+        state.hintActiveUntil = 0;
+        state.lastAccuracyPct = 0;
+        state.lastPointsGained = 0;
         state.isDragging = false;
         state.timerDuration = config.displayTime * 1000;
         state.timerStart = performance.now();
         state.lastWholeSecond = Math.ceil(config.displayTime);
 
+        el.timerBar.classList.remove('hint-mode');
         updateBoardBadges();
         updateHUD();
         sound.phaseStart();
@@ -1854,15 +1932,14 @@
       function runMemorizeTimer() {
         function tick(now) {
           if (state.phase !== 'MEMORIZE') return;
-
           const elapsed = now - state.timerStart;
           const remaining = Math.max(0, state.timerDuration - elapsed);
           const ratio = remaining / state.timerDuration;
-          const secLeft = (remaining / 1000).toFixed(1);
 
           el.timerBar.style.width = `${(ratio * 100).toFixed(1)}%`;
-          el.timerLabel.textContent = `${secLeft} שנ׳`;
-          el.statusMsg.textContent = `זכרו את המסלול: ${secLeft} שנ׳`;
+          const secDisplay = (remaining / 1000).toFixed(1);
+          el.timerLabel.textContent = `${secDisplay} שנ׳`;
+          el.statusMsg.textContent = `זכרו את המסלול: ${secDisplay} שנ׳`;
 
           const wholeSec = Math.ceil(remaining / 1000);
           if (wholeSec < state.lastWholeSecond && wholeSec > 0 && wholeSec <= 3) {
@@ -1872,38 +1949,143 @@
 
           renderCanvas();
 
-          if (remaining <= 0) {
-            enterRecallPhase();
-          } else {
+          if (remaining > 0) {
             state.timerRaf = requestAnimationFrame(tick);
+          } else {
+            enterDrawPhase();
           }
         }
         state.timerRaf = requestAnimationFrame(tick);
       }
 
-      function enterRecallPhase() {
+      function enterDrawPhase() {
         cancelAnimationFrame(state.timerRaf);
-        state.phase = 'RECALL';
+        cancelAnimationFrame(state.hintRaf);
+        state.phase = 'DRAW';
         state.userPath = [];
+        state.hintActiveUntil = 0;
         state.isDragging = false;
 
+        el.timerBar.classList.remove('hint-mode');
         el.timerBar.style.width = '0%';
         el.timerLabel.textContent = 'שחזור';
 
-        sound.recallStart();
+        sound.drawStart();
         updateHUD();
         renderCanvas();
       }
 
+      function triggerHint() {
+        if (state.phase !== 'DRAW') return;
+        if (state.hintsRemaining <= 0) return;
+        if (performance.now() < state.hintActiveUntil) return;
+
+        state.hintsRemaining -= 1;
+        state.hintsUsed += 1;
+        state.hintActiveUntil = performance.now() + HINT_DURATION_MS;
+
+        el.timerBar.classList.add('hint-mode');
+        sound.hint();
+        updateHUD(true);
+        renderCanvas();
+
+        function tickHint(now) {
+          if (state.phase !== 'DRAW') {
+            state.hintActiveUntil = 0;
+            el.timerBar.classList.remove('hint-mode');
+            return;
+          }
+          const remaining = Math.max(0, state.hintActiveUntil - now);
+          if (remaining > 0) {
+            const sec = (remaining / 1000).toFixed(1);
+            el.statusMsg.textContent = `מציג רמז... ${sec} שנ׳`;
+            el.timerBar.style.width = `${((remaining / HINT_DURATION_MS) * 100).toFixed(1)}%`;
+            el.timerLabel.textContent = `${sec} שנ׳`;
+            renderCanvas();
+            state.hintRaf = requestAnimationFrame(tickHint);
+          } else {
+            state.hintActiveUntil = 0;
+            el.timerBar.classList.remove('hint-mode');
+            el.timerBar.style.width = '0%';
+            el.timerLabel.textContent = 'שחזור';
+            updateHUD();
+            renderCanvas();
+          }
+        }
+        state.hintRaf = requestAnimationFrame(tickHint);
+      }
+
+      // ========================================================================
+      // 7. DRAWING & VALIDATION
+      // ========================================================================
+      function sameDot(a, b) {
+        return a && b && a.x === b.x && a.y === b.y;
+      }
+
+      function isOrthogonalNeighbor(a, b) {
+        return Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1;
+      }
+
+      function handleDotInteraction(dot, isInitialPress) {
+        if (state.phase !== 'DRAW' || !dot) return;
+        const path = state.userPath;
+        const maxAllowedNodes = state.targetPath.length;
+
+        if (path.length === 0) {
+          path.push(dot);
+          sound.step(0);
+          updateHUD();
+          renderCanvas();
+          return;
+        }
+
+        const last = path[path.length - 1];
+        if (sameDot(dot, last)) return;
+
+        // Backtrack one step when dragging/clicking the previous dot
+        if (path.length >= 2 && sameDot(dot, path[path.length - 2])) {
+          path.pop();
+          sound.undo();
+          updateHUD();
+          renderCanvas();
+          return;
+        }
+
+        // Prevent self-intersection
+        if (path.some((p) => sameDot(p, dot))) return;
+
+        // Extend to adjacent dot
+        if (isOrthogonalNeighbor(last, dot)) {
+          if (path.length < maxAllowedNodes) {
+            path.push(dot);
+            sound.step(path.length - 1);
+            updateHUD();
+            renderCanvas();
+
+            // Auto-submit once the user reaches exact target length
+            if (path.length === maxAllowedNodes) {
+              state.isDragging = false;
+              setTimeout(() => {
+                if (state.phase === 'DRAW' && state.userPath.length === maxAllowedNodes) {
+                  handleSubmission();
+                }
+              }, 120);
+            }
+          }
+        } else if (isInitialPress && path.length === 1) {
+          path[0] = dot;
+          sound.step(0);
+          updateHUD();
+          renderCanvas();
+        }
+      }
+
       function pathsMatch(a, b) {
         if (a.length !== b.length) return false;
-        const forward = a.every((pt, i) => pt.c === b[i].c && pt.r === b[i].r);
-        if (forward) return true;
-        if (!config.showStartDot) {
-          const len = a.length;
-          return a.every((pt, i) => pt.c === b[len - 1 - i].c && pt.r === b[len - 1 - i].r);
+        for (let i = 0; i < a.length; i++) {
+          if (a[i].x !== b[i].x || a[i].y !== b[i].y) return false;
         }
-        return false;
+        return true;
       }
 
       function evaluateSegments(userPath, targetPath) {
@@ -1911,46 +2093,57 @@
         for (let i = 0; i < targetPath.length - 1; i++) {
           const p1 = targetPath[i];
           const p2 = targetPath[i + 1];
-          targetEdges.add(`${p1.c},${p1.r}->${p2.c},${p2.r}`);
-          targetEdges.add(`${p2.c},${p2.r}->${p1.c},${p1.r}`);
+          const key =
+            p1.x < p2.x || (p1.x === p2.x && p1.y < p2.y)
+              ? `${p1.x},${p1.y}-${p2.x},${p2.y}`
+              : `${p2.x},${p2.y}-${p1.x},${p1.y}`;
+          targetEdges.add(key);
         }
 
         const segments = [];
         let matchedCount = 0;
         for (let i = 0; i < userPath.length - 1; i++) {
-          const a = userPath[i];
-          const b = userPath[i + 1];
-          const ok = targetEdges.has(`${a.c},${a.r}->${b.c},${b.r}`);
+          const p1 = userPath[i];
+          const p2 = userPath[i + 1];
+          const key =
+            p1.x < p2.x || (p1.x === p2.x && p1.y < p2.y)
+              ? `${p1.x},${p1.y}-${p2.x},${p2.y}`
+              : `${p2.x},${p2.y}-${p1.x},${p1.y}`;
+          const ok = targetEdges.has(key);
           if (ok) matchedCount++;
-          segments.push({ a, b, ok });
+          segments.push({ a: p1, b: p2, ok });
         }
         return { segments, matchedCount };
       }
 
       function handleSubmission() {
-        if (state.phase !== 'RECALL') return;
+        if (state.phase !== 'DRAW') return;
         const targetSegs = state.targetPath.length - 1;
-        const currentSegs = state.userPath.length - 1;
-        if (currentSegs !== targetSegs) {
-          showToast(`יש לחבר ${targetSegs} מקטעים (כרגע מחוברים ${currentSegs}).`, 'info');
-          return;
-        }
+        const userSegs = Math.max(0, state.userPath.length - 1);
+        if (userSegs !== targetSegs) return;
 
         if (pathsMatch(state.userPath, state.targetPath)) {
-          // Win!
+          cancelAnimationFrame(state.hintRaf);
+          state.hintActiveUntil = 0;
+          el.timerBar.classList.remove('hint-mode');
+
           const attemptsUsed = MAX_ATTEMPTS - state.attemptsLeft + 1;
           state.phase = 'WON';
-          state.solved += 1;
           state.streak += 1;
+
           const attemptBonus = state.attemptsLeft * 50;
           const complexityBonus = (state.targetPath.length - 1) * 15 + countTurns(state.targetPath) * 20;
-          const gained = attemptBonus + complexityBonus;
+          const hintPenalty = state.hintsUsed * 25;
+          const gained = Math.max(25, attemptBonus + complexityBonus - hintPenalty);
+
+          state.lastAccuracyPct = 100;
+          state.lastPointsGained = gained;
           state.score += gained;
 
           sound.win();
           const attemptLabel = attemptsUsed === 1 ? 'ניסיון אחד' : `${attemptsUsed} ניסיונות`;
-          el.statusMsg.textContent = `כל הכבוד! שחזרתם את המסלול ב-${attemptLabel}!`;
-          showToast(`התאמה מושלמת! +${gained} נק׳`, 'success');
+          el.statusMsg.textContent = `ניצחון! שחזרתם את המסלול ב-${attemptLabel}!`;
+          showToast(`הצלחה! +${gained} נק׳`, 'success');
           updateHUD(true);
           renderCanvas();
           return;
@@ -1960,6 +2153,8 @@
         state.attemptsLeft -= 1;
         const { segments, matchedCount } = evaluateSegments(state.userPath, state.targetPath);
         const accuracyPct = Math.round((matchedCount / Math.max(1, targetSegs)) * 100);
+        state.lastAccuracyPct = accuracyPct;
+        state.lastPointsGained = 0;
         state.lastFailedPath = state.userPath.slice();
 
         el.canvasStage.classList.remove('shake');
@@ -1968,46 +2163,49 @@
         sound.error();
 
         if (state.attemptsLeft <= 0) {
+          cancelAnimationFrame(state.hintRaf);
+          state.hintActiveUntil = 0;
+          el.timerBar.classList.remove('hint-mode');
           state.phase = 'LOST';
           state.streak = 0;
-          showToast(`דיוק: ${accuracyPct}% — נגמרו 5 הניסיונות`, 'error');
+          showToast(`דיוק: ${accuracyPct}% — הניסיונות הסתיימו`, 'error');
           updateHUD();
           renderCanvas();
         } else {
           state.flashFeedback = {
             segments,
-            expiresAt: performance.now() + 1000
+            expiresAt: performance.now() + 750
           };
-          const remLabel = state.attemptsLeft === 1 ? 'ניסיון 1' : `${state.attemptsLeft} ניסיונות`;
-          showToast(`דיוק: ${accuracyPct}% — נותרו ${remLabel}`, 'error');
+          showToast(`לא מדויק (${accuracyPct}% תאימות) — נותרו ${state.attemptsLeft} ניסיונות`, 'error');
+          state.userPath = [];
           updateHUD();
           renderCanvas();
           setTimeout(() => {
-            if (state.phase === 'RECALL') {
-              state.userPath = [];
+            if (state.phase === 'DRAW') {
               state.flashFeedback = null;
-              updateHUD();
               renderCanvas();
             }
-          }, 1000);
+          }, 780);
         }
       }
 
       // ========================================================================
-      // 8. HUD & SETTINGS SYNCHRONIZATION
+      // 8. HUD & CONTROLS SYNC
       // ========================================================================
-      function updateBoardBadges() {
-        const hasPath = state.targetPath.length >= 2;
-        const displayLen = hasPath ? state.targetPath.length - 1 : config.length;
-        const displayTurns = hasPath ? countTurns(state.targetPath) : config.turns;
-        el.boardDimLabel.textContent = `רשת ${config.cols}×${config.rows}`;
-        el.boardComplexityLabel.textContent = `אורך: ${displayLen} • פניות: ${displayTurns}`;
-      }
-
       function updateHUD(preserveStatusMsg = false) {
+        el.headerAttempts.textContent = `${state.attemptsLeft}/${MAX_ATTEMPTS}`;
+        el.headerHints.textContent = `${state.hintsRemaining}/${MAX_HINTS}`;
         el.statScore.textContent = state.score.toLocaleString('he-IL');
         el.statStreak.textContent = state.streak;
-        el.statSolved.textContent = state.solved;
+
+        // Hints Pips
+        el.hintsPips.innerHTML = '';
+        for (let i = 0; i < MAX_HINTS; i++) {
+          const pip = document.createElement('span');
+          pip.className = i < state.hintsRemaining ? 'pip hint-active' : 'pip hint-used';
+          el.hintsPips.appendChild(pip);
+        }
+        el.hintsText.textContent = `${state.hintsRemaining}/${MAX_HINTS}`;
 
         // Attempts Pips
         el.attemptsPips.innerHTML = '';
@@ -2026,31 +2224,51 @@
 
         const isIdle = state.phase === 'IDLE';
         const isMemorize = state.phase === 'MEMORIZE';
-        const isRecall = state.phase === 'RECALL';
+        const isDraw = state.phase === 'DRAW';
         const isWon = state.phase === 'WON';
         const isLost = state.phase === 'LOST';
+        const isHintPeeking = isDraw && performance.now() < state.hintActiveUntil;
 
         el.startOverlay.classList.toggle('hidden', !isIdle);
         el.btnStartBar.classList.toggle('hidden', !isIdle);
         el.btnSkipTimer.classList.toggle('hidden', !isMemorize);
         el.btnRetrySame.classList.toggle('hidden', !isLost);
-        el.btnNextRound.classList.toggle('hidden', !isWon);
-        el.btnNewGame.classList.toggle('hidden', isIdle || isWon);
+        el.btnNewRound.classList.toggle('hidden', isIdle);
 
-        // Bottom canvas helper / legend bar
-        el.canvasBottomBar.classList.toggle('hidden', !(isRecall || isLost));
-        el.drawHelperPill.classList.toggle('hidden', !isRecall);
+        el.canvasBottomBar.classList.toggle('hidden', !(isDraw || isLost));
+        el.drawHelperPill.classList.toggle('hidden', !isDraw);
         el.lostLegendPill.classList.toggle('hidden', !isLost);
 
-        el.btnUndo.disabled = !isRecall || state.userPath.length === 0;
-        el.btnClear.disabled = !isRecall || state.userPath.length === 0;
-        el.btnSubmit.disabled = !isRecall || currentSegs !== targetSegs;
+        el.btnUndo.disabled = !isDraw || state.userPath.length === 0;
+        el.btnClear.disabled = !isDraw || state.userPath.length === 0;
+        el.btnHint.disabled = !isDraw || state.hintsRemaining <= 0 || isHintPeeking;
+        el.btnHintLabel.textContent =
+          state.hintsRemaining > 0 ? `רמז (${state.hintsRemaining} נותרו)` : 'רמז (0 נותרו)';
+        el.btnSubmit.disabled = !isDraw || currentSegs !== targetSegs;
+
+        // End-of-Round Summary Card
+        if (isWon || isLost) {
+          const attemptsUsed = isWon ? MAX_ATTEMPTS - state.attemptsLeft + 1 : MAX_ATTEMPTS;
+          el.roundSummary.classList.remove('hidden', 'won', 'lost');
+          el.roundSummary.classList.add(isWon ? 'won' : 'lost');
+          el.summaryOutcomeBadge.className = `summary-outcome ${isWon ? 'won' : 'lost'}`;
+          el.summaryOutcomeBadge.textContent = isWon ? 'הצלחה!' : 'לא הושלם';
+          el.summaryAttempts.className = `summary-metric-val ${isWon ? 'emerald' : 'rose'}`;
+          el.summaryAttempts.textContent = `ניסיונות שנוצלו: ${attemptsUsed} מתוך ${MAX_ATTEMPTS}`;
+          el.summaryHints.textContent = `רמזים שנוצלו: ${state.hintsUsed} מתוך ${MAX_HINTS}`;
+          el.summaryDetails.className = `summary-metric-val ${isWon ? 'cyan' : 'rose'}`;
+          el.summaryDetails.textContent = isWon
+            ? `+${state.lastPointsGained} נק׳ (${state.lastAccuracyPct}% דיוק)`
+            : `${state.lastAccuracyPct}% דיוק בניסיון האחרון`;
+        } else {
+          el.roundSummary.classList.add('hidden');
+        }
 
         if (state.phase === 'IDLE') {
           el.phaseBadge.textContent = 'מוכן';
           el.phaseBadge.className = 'phase-badge phase-idle';
           if (!preserveStatusMsg) {
-            el.statusMsg.textContent = "לחצו על 'התחל' כדי להציג את הנחש";
+            el.statusMsg.textContent = "לחצו על 'התחל סיבוב' כדי להציג את הנחש";
           }
         } else if (state.phase === 'MEMORIZE') {
           el.phaseBadge.textContent = 'שינון';
@@ -2058,10 +2276,10 @@
           if (!preserveStatusMsg) {
             el.statusMsg.textContent = `זכרו את המסלול: ${config.displayTime.toFixed(1)} שנ׳`;
           }
-        } else if (state.phase === 'RECALL') {
+        } else if (state.phase === 'DRAW') {
           const currentAttemptNum = MAX_ATTEMPTS - state.attemptsLeft + 1;
-          el.phaseBadge.textContent = 'שחזור';
-          el.phaseBadge.className = 'phase-badge phase-recall';
+          el.phaseBadge.textContent = isHintPeeking ? 'רמז פעיל' : 'שחזור';
+          el.phaseBadge.className = 'phase-badge phase-draw';
           if (!preserveStatusMsg) {
             el.statusMsg.textContent = config.showStartDot
               ? `שחזרו את המסלול מהנקודה הירוקה (ניסיון ${currentAttemptNum} מתוך ${MAX_ATTEMPTS})`
@@ -2071,312 +2289,193 @@
           el.phaseBadge.textContent = 'הצלחה!';
           el.phaseBadge.className = 'phase-badge phase-won';
         } else if (state.phase === 'LOST') {
-          el.phaseBadge.textContent = 'חשיפה';
+          el.phaseBadge.textContent = 'לא הושלם';
           el.phaseBadge.className = 'phase-badge phase-lost';
           if (!preserveStatusMsg) {
-            el.statusMsg.textContent = 'נגמרו 5 הניסיונות — הנה המסלול הנכון';
+            el.statusMsg.textContent = 'הניסיונות הסתיימו — הנה המסלול הנכון';
           }
         }
       }
 
-      function clampComplexitySliders() {
-        const cols = parseInt(el.sliderCols.value, 10);
-        const rows = parseInt(el.sliderRows.value, 10);
-        const maxLen = Math.max(3, cols * rows - 1);
-        el.sliderLength.max = maxLen;
-        if (parseInt(el.sliderLength.value, 10) > maxLen) {
-          el.sliderLength.value = maxLen;
+      function syncSettingsFromInputs(activePresetKey = null) {
+        config.cols = parseInt(el.inputCols.value, 10);
+        config.rows = parseInt(el.inputRows.value, 10);
+
+        const maxLen = Math.max(4, Math.min(24, config.cols * config.rows - 1));
+        el.inputLength.max = String(maxLen);
+        if (parseInt(el.inputLength.value, 10) > maxLen) {
+          el.inputLength.value = String(maxLen);
         }
-        const len = parseInt(el.sliderLength.value, 10);
-        const maxTurns = Math.max(1, len - 1);
-        el.sliderTurns.max = maxTurns;
-        if (parseInt(el.sliderTurns.value, 10) > maxTurns) {
-          el.sliderTurns.value = maxTurns;
+        config.length = parseInt(el.inputLength.value, 10);
+
+        const maxTurns = Math.max(1, Math.min(18, config.length - 1));
+        el.inputTurns.max = String(maxTurns);
+        if (parseInt(el.inputTurns.value, 10) > maxTurns) {
+          el.inputTurns.value = String(maxTurns);
         }
+        config.turns = parseInt(el.inputTurns.value, 10);
 
-        el.valCols.textContent = cols;
-        el.valRows.textContent = rows;
-        el.valLength.textContent = len;
-        el.valTurns.textContent = el.sliderTurns.value;
-        el.valTime.textContent = `${parseFloat(el.sliderTime.value).toFixed(1)} שניות`;
-      }
+        config.displayTime = parseFloat(el.inputTime.value);
+        config.showStartDot = el.inputShowStart.checked;
 
-      function syncSettingsSliders() {
-        el.sliderCols.value = config.cols;
-        el.sliderRows.value = config.rows;
-        el.sliderLength.value = config.length;
-        el.sliderTurns.value = config.turns;
-        el.sliderTime.value = config.displayTime;
-        el.chkShowStart.checked = config.showStartDot;
-        el.chkAutoSubmit.checked = config.autoSubmit;
-        clampComplexitySliders();
-      }
+        el.valCols.textContent = config.cols;
+        el.valRows.textContent = config.rows;
+        el.valLength.textContent = config.length;
+        el.valTurns.textContent = config.turns;
+        el.valTime.textContent = `${config.displayTime.toFixed(1)} שנ׳`;
 
-      function applySettingsFromUI() {
-        clampComplexitySliders();
-        config.cols = parseInt(el.sliderCols.value, 10);
-        config.rows = parseInt(el.sliderRows.value, 10);
-        config.length = parseInt(el.sliderLength.value, 10);
-        config.turns = parseInt(el.sliderTurns.value, 10);
-        config.displayTime = parseFloat(el.sliderTime.value);
-        config.showStartDot = el.chkShowStart.checked;
-        config.autoSubmit = el.chkAutoSubmit.checked;
+        el.presetBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.preset === activePresetKey);
+        });
 
         resizeCanvas();
         prepareIdleState();
       }
 
+      function applyPreset(key) {
+        const p = PRESETS[key];
+        if (!p) return;
+        el.inputCols.value = String(p.cols);
+        el.inputRows.value = String(p.rows);
+        el.inputLength.max = String(Math.min(24, p.cols * p.rows - 1));
+        el.inputLength.value = String(p.length);
+        el.inputTurns.max = String(Math.min(18, p.length - 1));
+        el.inputTurns.value = String(p.turns);
+        el.inputTime.value = String(p.displayTime);
+        syncSettingsFromInputs(key);
+      }
+
       // ========================================================================
-      // 9. POINTER & TOUCH PATH TRACING
+      // 9. EVENT LISTENERS (Pointer, Touch, Keyboard, Resize)
       // ========================================================================
-      function getCanvasPoint(clientX, clientY) {
-        const rect = el.canvas.getBoundingClientRect();
-        return {
-          x: clientX - rect.left,
-          y: clientY - rect.top
-        };
-      }
-
-      function isOrthogonallyAdjacent(a, b) {
-        return Math.abs(a.c - b.c) + Math.abs(a.r - b.r) === 1;
-      }
-
-      function handleDotInteraction(dot, isClickTap = false) {
-        if (!dot || state.phase !== 'RECALL' || state.flashFeedback) return;
-
-        const targetSegs = state.targetPath.length - 1;
-        const len = state.userPath.length;
-
-        if (len === 0) {
-          state.userPath.push(dot);
-          sound.step(0);
-          updateHUD();
-          renderCanvas();
-          return;
+      el.canvas.addEventListener('pointerdown', (e) => {
+        if (state.phase !== 'DRAW') return;
+        e.preventDefault();
+        if (el.canvas.setPointerCapture) {
+          try {
+            el.canvas.setPointerCapture(e.pointerId);
+          } catch (_) {}
         }
-
-        const last = state.userPath[len - 1];
-        if (last.c === dot.c && last.r === dot.r) return;
-
-        // Dragging or tapping onto the immediately preceding dot undoes the last step
-        if (len >= 2) {
-          const prev = state.userPath[len - 2];
-          if (prev.c === dot.c && prev.r === dot.r) {
-            state.userPath.pop();
-            sound.undo();
-            updateHUD();
-            renderCanvas();
-            return;
-          }
-        }
-
-        // Prevent self-intersection
-        const alreadyInPath = state.userPath.some((p) => p.c === dot.c && p.r === dot.r);
-        if (alreadyInPath) return;
-
-        // Must be orthogonally adjacent and within segment cap
-        if (isOrthogonallyAdjacent(last, dot) && len - 1 < targetSegs) {
-          state.userPath.push(dot);
-          sound.step(state.userPath.length - 1);
-          updateHUD();
-          renderCanvas();
-
-          if (config.autoSubmit && state.userPath.length - 1 === targetSegs) {
-            state.isDragging = false;
-            setTimeout(() => handleSubmission(), 140);
-          }
-        } else if (isClickTap && len === 1) {
-          state.userPath = [dot];
-          sound.step(0);
-          updateHUD();
-          renderCanvas();
-        }
-      }
-
-      function onPointerDown(clientX, clientY) {
-        if (state.phase !== 'RECALL') return;
-        const pt = getCanvasPoint(clientX, clientY);
-        state.pointerPos = pt;
         state.isDragging = true;
-        const dot = pixelToNearestDot(pt.x, pt.y);
-        state.hoverDot = dot;
+        const dot = pixelToDot(e.clientX, e.clientY, 0.48);
         if (dot) {
+          state.hoverDot = dot;
           handleDotInteraction(dot, true);
         }
-        renderCanvas();
-      }
+      });
 
-      function onPointerMove(clientX, clientY) {
-        const pt = getCanvasPoint(clientX, clientY);
-        state.pointerPos = pt;
-        const dot = pixelToNearestDot(pt.x, pt.y);
-        state.hoverDot = dot;
-
-        if (state.isDragging && state.phase === 'RECALL' && dot) {
+      el.canvas.addEventListener('pointermove', (e) => {
+        if (state.phase !== 'DRAW') return;
+        const dot = pixelToDot(e.clientX, e.clientY, state.isDragging ? 0.44 : 0.48);
+        if (!sameDot(dot, state.hoverDot)) {
+          state.hoverDot = dot;
+          if (!state.isDragging) renderCanvas();
+        }
+        if (state.isDragging && dot) {
           handleDotInteraction(dot, false);
         }
-        if (state.phase === 'RECALL') {
-          renderCanvas();
-        }
-      }
+      });
 
-      function onPointerUp() {
+      function endPointerDrag(e) {
         if (state.isDragging) {
           state.isDragging = false;
-          state.pointerPos = null;
-          if (state.phase === 'RECALL') {
-            renderCanvas();
+          if (e && el.canvas.releasePointerCapture) {
+            try {
+              el.canvas.releasePointerCapture(e.pointerId);
+            } catch (_) {}
           }
         }
       }
 
-      // Mouse events
-      el.canvas.addEventListener('mousedown', (e) => {
-        if (e.button !== 0) return;
-        onPointerDown(e.clientX, e.clientY);
-      });
-      window.addEventListener('mousemove', (e) => {
-        onPointerMove(e.clientX, e.clientY);
-      });
-      window.addEventListener('mouseup', () => {
-        onPointerUp();
-      });
-
-      // Touch events
-      el.canvas.addEventListener(
-        'touchstart',
-        (e) => {
-          if (e.touches.length > 0) {
-            e.preventDefault();
-            const t = e.touches[0];
-            onPointerDown(t.clientX, t.clientY);
-          }
-        },
-        { passive: false }
-      );
-      el.canvas.addEventListener(
-        'touchmove',
-        (e) => {
-          if (e.touches.length > 0) {
-            e.preventDefault();
-            const t = e.touches[0];
-            onPointerMove(t.clientX, t.clientY);
-          }
-        },
-        { passive: false }
-      );
-      el.canvas.addEventListener('touchend', () => {
-        onPointerUp();
-      });
-
-      // ========================================================================
-      // 10. BUTTON & KEYBOARD EVENT LISTENERS
-      // ========================================================================
-      el.btnSound.addEventListener('click', () => {
-        sound.enabled = !sound.enabled;
-        el.iconSoundOn.classList.toggle('hidden', !sound.enabled);
-        el.iconSoundOff.classList.toggle('hidden', sound.enabled);
-        el.soundLabel.textContent = sound.enabled ? 'צלילים פעילים' : 'מושתק';
-        if (sound.enabled) sound.tick();
+      el.canvas.addEventListener('pointerup', endPointerDrag);
+      el.canvas.addEventListener('pointercancel', endPointerDrag);
+      el.canvas.addEventListener('pointerleave', () => {
+        state.hoverDot = null;
+        if (!state.isDragging) renderCanvas();
       });
 
       el.btnOverlayStart.addEventListener('click', () => startNewRound(false));
       el.btnStartBar.addEventListener('click', () => startNewRound(false));
-      el.btnNextRound.addEventListener('click', () => startNewRound(false));
+      el.btnNewRound.addEventListener('click', () => prepareIdleState());
+      el.btnSummaryNew.addEventListener('click', () => prepareIdleState());
       el.btnRetrySame.addEventListener('click', () => startNewRound(true));
-      el.btnNewGame.addEventListener('click', () => prepareIdleState());
       el.btnSkipTimer.addEventListener('click', () => {
-        if (state.phase === 'MEMORIZE') enterRecallPhase();
+        if (state.phase === 'MEMORIZE') enterDrawPhase();
       });
 
+      el.btnHint.addEventListener('click', triggerHint);
+
       el.btnUndo.addEventListener('click', () => {
-        if (state.phase === 'RECALL' && state.userPath.length > 0) {
-          state.userPath.pop();
-          sound.undo();
-          updateHUD();
-          renderCanvas();
-        }
+        if (state.phase !== 'DRAW' || state.userPath.length === 0) return;
+        state.userPath.pop();
+        sound.undo();
+        updateHUD();
+        renderCanvas();
       });
 
       el.btnClear.addEventListener('click', () => {
-        if (state.phase === 'RECALL' && state.userPath.length > 0) {
-          state.userPath = [];
-          sound.undo();
-          updateHUD();
-          renderCanvas();
-        }
+        if (state.phase !== 'DRAW' || state.userPath.length === 0) return;
+        state.userPath = [];
+        sound.undo();
+        updateHUD();
+        renderCanvas();
       });
 
       el.btnSubmit.addEventListener('click', handleSubmission);
 
-      // Sliders & Presets
-      [el.sliderCols, el.sliderRows, el.sliderLength, el.sliderTurns, el.sliderTime].forEach((slider) => {
-        slider.addEventListener('input', () => {
-          el.presetBtns.forEach((b) => b.classList.remove('active'));
-          clampComplexitySliders();
-        });
-      });
-
-      el.presetBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const key = btn.getAttribute('data-preset');
-          const p = PRESETS[key];
-          if (!p) return;
-          el.presetBtns.forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          Object.assign(config, p);
-          syncSettingsSliders();
-          applySettingsFromUI();
-        });
+      el.btnSound.addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        el.soundLabel.textContent = sound.enabled ? 'צלילים פעילים' : 'מושתק';
+        if (sound.enabled) sound.tick();
       });
 
       el.btnResetDefaults.addEventListener('click', () => {
-        el.presetBtns.forEach((b) => {
-          b.classList.toggle('active', b.getAttribute('data-preset') === 'medium');
-        });
-        Object.assign(config, PRESETS.medium);
-        syncSettingsSliders();
-        applySettingsFromUI();
+        el.inputShowStart.checked = true;
+        applyPreset('medium');
       });
 
-      el.btnApplySettings.addEventListener('click', () => {
-        applySettingsFromUI();
-        showToast(`הרשת עודכנה ל-${config.cols}×${config.rows}. לחצו התחל!`, 'info');
+      el.presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
       });
 
-      // Keyboard shortcuts
+      [el.inputCols, el.inputRows, el.inputLength, el.inputTurns, el.inputTime].forEach((inp) => {
+        inp.addEventListener('input', () => syncSettingsFromInputs(null));
+      });
+
+      el.inputShowStart.addEventListener('change', () => {
+        config.showStartDot = el.inputShowStart.checked;
+        updateHUD();
+        renderCanvas();
+      });
+
       window.addEventListener('keydown', (e) => {
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
         if (state.phase === 'IDLE' && (e.key === ' ' || e.key === 'Enter')) {
           e.preventDefault();
           startNewRound(false);
-        } else if (state.phase === 'MEMORIZE' && e.key === ' ') {
-          e.preventDefault();
-          enterRecallPhase();
-        } else if (state.phase === 'RECALL' && (e.key === 'Backspace' || e.key.toLowerCase() === 'z')) {
+        } else if (state.phase === 'DRAW' && (e.key === 'Backspace' || e.key.toLowerCase() === 'z')) {
           e.preventDefault();
           el.btnUndo.click();
-        } else if (state.phase === 'RECALL' && e.key === 'Enter') {
+        } else if (state.phase === 'DRAW' && (e.key.toLowerCase() === 'h' || e.key === 'ר')) {
+          e.preventDefault();
+          triggerHint();
+        } else if (state.phase === 'DRAW' && e.key === 'Enter') {
           e.preventDefault();
           handleSubmission();
         }
       });
 
-      // ========================================================================
-      // 11. ROBUST INITIALIZATION & RESIZE OBSERVER
-      // ========================================================================
       if (typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(() => {
-          resizeCanvas();
-        });
+        const ro = new ResizeObserver(() => resizeCanvas());
         ro.observe(el.canvasStage);
       }
       window.addEventListener('resize', resizeCanvas);
 
+      // ========================================================================
+      // 10. INITIALIZATION
+      // ========================================================================
       function init() {
-        syncSettingsSliders();
-        resizeCanvas();
-        prepareIdleState();
+        applyPreset('medium');
         requestAnimationFrame(() => resizeCanvas());
       }
 

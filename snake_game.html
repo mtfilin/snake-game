@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>עקבות נוירו — משחק זיכרון של מסלול נחש על רשת נקודות</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (Self-contained, zero external CDNs/fonts, RTL)
+       ========================================================================== */
+    :root {
+      --bg-app: #0b0f19;
+      --bg-panel: #111827;
+      --bg-panel-alt: #161f33;
+      --bg-elevated: #1e293b;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-indigo: #6366f1;
+      --accent-rose: #f43f5e;
+      --accent-amber: #f59e0b;
+      --font-sans: "Heebo", "Assistant", "Rubik", "Segoe UI", Tahoma, Arial, system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.09), transparent 38%),
+        radial-gradient(circle at 15% 90%, rgba(99, 102, 241, 0.09), transparent 42%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .ltr-num {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    /* ==========================================================================
+       2. LAYOUT SHELL (RTL Grid & Responsive Flex)
+       ========================================================================== */
+    .app-shell {
+      min-height: 100vh;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 10px 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-cyan);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stats-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 5px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 66px;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .stat-val.cyan { color: var(--accent-cyan); }
+    .stat-val.emerald { color: var(--accent-emerald); }
+
+    .sound-btn {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .sound-btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 14px;
+      align-items: start;
+      flex: 1;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       3. BOARD PANEL & RESPONSIVE CANVAS
+       ========================================================================== */
+    .board-card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Top Status Bar */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .phase-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .phase-idle {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .phase-memorize {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+
+    .phase-recall {
+      background: rgba(99, 102, 241, 0.22);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.42);
+    }
+
+    .phase-won {
+      background: rgba(16, 185, 129, 0.24);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .phase-lost {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.42);
+    }
+
+    .status-text {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .attempts-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 5px 12px;
+      flex-shrink: 0;
+    }
+
+    .attempts-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .attempts-pips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pip {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+    }
+
+    .pip.active {
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+    }
+
+    .pip.used {
+      background: rgba(244, 63, 94, 0.25);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+    }
+
+    .attempts-count {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      direction: ltr;
+    }
+
+    /* Timer Bar */
+    .timer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-track {
+      flex: 1;
+      height: 7px;
+      background: var(--bg-app);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(270deg, var(--accent-indigo), var(--accent-cyan), var(--accent-emerald));
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .timer-text {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      min-width: 66px;
+      text-align: left;
+    }
+
+    /* Canvas Stage Container */
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 300px;
+      max-height: 58vh;
+      background: radial-gradient(circle at center, #0e1629 0%, #070b14 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (max-width: 640px) {
+      .canvas-stage {
+        min-height: 270px;
+        max-height: 52vh;
+      }
+    }
+
+    .canvas-stage.shake {
+      animation: shakeAnim 0.36s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shakeAnim {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-6px); }
+      40%, 60% { transform: translateX(6px); }
+    }
+
+    /* Keep internal canvas LTR for exact pointer coordinate mapping */
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      direction: ltr;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Top Canvas Meta Pills */
+    .canvas-meta {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 3;
+      flex-wrap: wrap;
+    }
+
+    .meta-pill {
+      background: rgba(17, 24, 39, 0.86);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Bottom Canvas Legend / Helper Banner */
+    .canvas-bottom-bar {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .legend-pill {
+      background: rgba(11, 15, 25, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      backdrop-filter: blur(6px);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .legend-swatch {
+      width: 16px;
+      height: 4px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .swatch-cyan {
+      background: var(--accent-cyan);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+    }
+
+    .swatch-rose {
+      background: repeating-linear-gradient(
+        90deg,
+        var(--accent-rose) 0px,
+        var(--accent-rose) 5px,
+        transparent 5px,
+        transparent 8px
+      );
+    }
+
+    /* Start Round Overlay */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: rgba(11, 15, 25, 0.62);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .start-card {
+      background: rgba(17, 24, 39, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: var(--radius-xl);
+      padding: 20px 22px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+      animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .start-icon-wrap {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.22));
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-emerald);
+    }
+
+    .start-card h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .start-card p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .highlight-cyan {
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .highlight-emerald {
+      color: var(--accent-emerald);
+      font-weight: 700;
+    }
+
+    .btn-primary-gradient {
+      margin-top: 14px;
+      width: 100%;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(270deg, var(--accent-emerald), var(--accent-cyan));
+      color: #041019;
+      font-size: 0.94rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-primary-gradient:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-primary-gradient:active {
+      transform: scale(0.98);
+    }
+
+    .shortcut-hint {
+      margin-top: 9px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+    }
+
+    /* Floating Toast inside Canvas */
+    .canvas-toast {
+      position: absolute;
+      top: 44px;
+      left: 50%;
+      transform: translate(-50%, -6px);
+      z-index: 6;
+      padding: 7px 15px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      font-weight: 700;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .canvas-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-info {
+      background: rgba(17, 24, 39, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .toast-error {
+      background: rgba(69, 10, 26, 0.94);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+      color: #fecdd3;
+    }
+
+    .toast-success {
+      background: rgba(6, 55, 42, 0.94);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #a7f3d0;
+    }
+
+    /* Bottom Action Bar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-cyan {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+    }
+
+    .btn-cyan:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-indigo {
+      background: var(--accent-indigo);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-indigo:hover:not(:disabled) {
+      background: #4f46e5;
+    }
+
+    .btn-start-bar {
+      background: linear-gradient(270deg, var(--accent-emerald), var(--accent-cyan));
+      color: #041019;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-start-bar:hover {
+      filter: brightness(1.07);
+    }
+
+    /* ==========================================================================
+       4. SETTINGS SIDEBAR
+       ========================================================================== */
+    .settings-card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+
+    .settings-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .link-reset {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .link-reset:hover {
+      text-decoration: underline;
+    }
+
+    .control-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    /* Complexity Presets */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      padding: 7px 4px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-cyan);
+      color: #7dd3fc;
+    }
+
+    /* Sliders */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .slider-name {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      background: var(--bg-panel-alt);
+      padding: 1px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--bg-app);
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid #041019;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid #041019;
+      cursor: pointer;
+    }
+
+    /* Checkboxes */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .btn-apply {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(270deg, var(--accent-indigo), #0284c7);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.28);
+      transition: filter 0.15s;
+    }
+
+    .btn-apply:hover {
+      filter: brightness(1.08);
+    }
+
+    .help-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5" cy="5" r="2" fill="currentColor" />
+            <circle cx="19" cy="19" r="2" fill="currentColor" />
+            <path d="M5 7v5a2 2 0 0 0 2 2h10a2 2 0 0 1 2 2v1" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            עקבות נוירו
+            <span class="brand-tag">זיכרון מרחבי</span>
+          </div>
+          <div class="brand-sub">משחק זיכרון של מסלול נחש על רשת נקודות</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="stats-strip">
+          <div class="stat-pill">
+            <span class="stat-label">ניקוד</span>
+            <span id="stat-score" class="stat-val cyan ltr-num">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">רצף</span>
+            <span id="stat-streak" class="stat-val emerald ltr-num">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">נפתרו</span>
+            <span id="stat-solved" class="stat-val ltr-num">0</span>
+          </div>
+        </div>
+
+        <button id="btn-sound" class="sound-btn" title="הפעלה או השתקה של צלילים" aria-label="הפעלה או השתקה של צלילים">
+          <svg id="icon-sound-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span id="sound-label">צלילים פעילים</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Right (Primary in RTL) Board Card -->
+      <section class="board-card">
+        <!-- Phase & Attempts Row -->
+        <div class="status-bar">
+          <div class="status-left">
+            <span id="phase-badge" class="phase-badge phase-idle">מוכן</span>
+            <span id="status-message" class="status-text">לחצו על 'התחל' כדי להציג את הנחש</span>
+          </div>
+
+          <div class="attempts-box" title="ניסיונות שנותרו לתבנית זו">
+            <span class="attempts-label">ניסיונות:</span>
+            <div id="attempts-pips" class="attempts-pips"></div>
+            <span id="attempts-text" class="attempts-count">5/5</span>
+          </div>
+        </div>
+
+        <!-- Timer Progress Row -->
+        <div class="timer-row">
+          <div class="timer-track">
+            <div id="timer-bar" class="timer-fill"></div>
+          </div>
+          <span id="timer-label" class="timer-text">5.0 שנ׳</span>
+        </div>
+
+        <!-- Responsive Canvas Stage -->
+        <div id="canvas-stage" class="canvas-stage">
+          <div class="canvas-meta">
+            <span id="board-dim-label" class="meta-pill">רשת 8×6</span>
+            <span id="board-complexity-label" class="meta-pill">אורך: 9 • פניות: 4</span>
+            <span id="draw-progress-pill" class="meta-pill">מקטעים: 0 / 9</span>
+          </div>
+
+          <canvas id="game-canvas" width="640" height="480"></canvas>
+
+          <!-- Helper / Comparison Legend at bottom of canvas -->
+          <div id="canvas-bottom-bar" class="canvas-bottom-bar hidden">
+            <div id="draw-helper-pill" class="legend-pill hidden">
+              <span>גררו או לחצו בין נקודות סמוכות • גררו אחורה לביטול צעד</span>
+            </div>
+            <div id="lost-legend-pill" class="legend-pill hidden">
+              <span class="legend-item"><span class="legend-swatch swatch-cyan"></span>המסלול הנכון</span>
+              <span class="legend-item"><span class="legend-swatch swatch-rose"></span>הניסיון האחרון שלך</span>
+            </div>
+          </div>
+
+          <!-- Start Round Overlay -->
+          <div id="start-overlay" class="start-overlay">
+            <div class="start-card">
+              <div class="start-icon-wrap" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </div>
+              <h3>מוכנים לאתגר הזיכרון?</h3>
+              <p>
+                מסלול נחש יופיע על רשת <span id="overlay-grid" class="highlight-cyan ltr-num">8×6</span>
+                למשך <span id="overlay-time" class="highlight-cyan">5.0 שניות</span>,
+                ולרשותכם <span class="highlight-emerald">5 ניסיונות</span> לשחזר אותו.
+              </p>
+              <button id="btn-overlay-start" class="btn-primary-gradient">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <span>התחל סיבוב</span>
+              </button>
+              <div class="shortcut-hint">
+                לחצו <kbd>רווח</kbd> או <kbd>Enter</kbd> להתחלה
+              </div>
+            </div>
+          </div>
+
+          <!-- Toast Feedback -->
+          <div id="canvas-toast" class="canvas-toast toast-info">מוכן</div>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="action-bar">
+          <div class="action-group">
+            <button id="btn-undo" class="btn btn-secondary" disabled title="ביטול צעד אחרון (Z או Backspace)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 14l5-5-5-5" />
+                <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" />
+              </svg>
+              בטל צעד
+            </button>
+            <button id="btn-clear" class="btn btn-secondary" disabled title="ניקוי המסלול הנוכחי">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              </svg>
+              נקה
+            </button>
+          </div>
+
+          <div class="action-group">
+            <button id="btn-skip-timer" class="btn btn-cyan hidden" title="דילוג ישר לשלב השחזור (רווח)">
+              מוכן עכשיו ←
+            </button>
+
+            <button id="btn-submit" class="btn btn-indigo" disabled title="בדיקת המסלול (Enter)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              בדיקה
+            </button>
+
+            <button id="btn-start-bar" class="btn btn-start-bar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              התחל
+            </button>
+
+            <button id="btn-retry-same" class="btn btn-secondary hidden" title="צפייה וניסיון חוזר על אותה תבנית">
+              נסו שוב
+            </button>
+
+            <button id="btn-next-round" class="btn btn-start-bar hidden" title="התחלת סיבוב חדש">
+              סיבוב חדש
+            </button>
+
+            <button id="btn-new-game" class="btn btn-secondary hidden" title="הכנת תבנית חדשה">
+              תבנית חדשה
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Left (Secondary in RTL) Settings Panel -->
+      <aside class="settings-card">
+        <div class="settings-header">
+          <span class="settings-title">הגדרות משחק</span>
+          <button id="btn-reset-defaults" class="link-reset">איפוס 8×6</button>
+        </div>
+
+        <!-- Difficulty Presets -->
+        <div class="control-section">
+          <span class="section-label">רמת קושי</span>
+          <div class="preset-grid">
+            <button class="preset-btn" data-preset="easy">קל</button>
+            <button class="preset-btn active" data-preset="medium">בינוני</button>
+            <button class="preset-btn" data-preset="hard">קשה</button>
+            <button class="preset-btn" data-preset="expert">מומחה</button>
+          </div>
+        </div>
+
+        <!-- Grid Size Controls -->
+        <div class="control-section">
+          <span class="section-label">גודל רשת</span>
+          <div class="slider-row">
+            <div class="slider-top">
+              <span class="slider-name">עמודות (רוחב)</span>
+              <span id="val-cols" class="slider-val ltr-num">8</span>
+            </div>
+            <input id="slider-cols" type="range" min="4" max="14" value="8" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span class="slider-name">שורות (גובה)</span>
+              <span id="val-rows" class="slider-val ltr-num">6</span>
+            </div>
+            <input id="slider-rows" type="range" min="4" max="12" value="6" />
+          </div>
+        </div>
+
+        <!-- Snake Complexity Controls -->
+        <div class="control-section">
+          <span class="section-label">מורכבות הנחש</span>
+          <div class="slider-row">
+            <div class="slider-top">
+              <span class="slider-name">אורך הנחש (מקטעים)</span>
+              <span id="val-length" class="slider-val ltr-num">9</span>
+            </div>
+            <input id="slider-length" type="range" min="3" max="36" value="9" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span class="slider-name">מספר פניות</span>
+              <span id="val-turns" class="slider-val ltr-num">4</span>
+            </div>
+            <input id="slider-turns" type="range" min="1" max="24" value="4" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span class="slider-name">זמן צפייה</span>
+              <span id="val-time" class="slider-val">5.0 שניות</span>
+            </div>
+            <input id="slider-time" type="range" min="1" max="15" step="0.5" value="5" />
+          </div>
+        </div>
+
+        <!-- Gameplay Helpers -->
+        <div class="toggle-list">
+          <label class="toggle-item">
+            <span>הדגשת נקודת ההתחלה בשחזור</span>
+            <input id="chk-show-start" type="checkbox" checked />
+          </label>
+          <label class="toggle-item">
+            <span>בדיקה אוטומטית בהשלמת האורך</span>
+            <input id="chk-auto-submit" type="checkbox" />
+          </label>
+        </div>
+
+        <button id="btn-apply-settings" class="btn-apply">
+          החל הגדרות
+        </button>
+
+        <div class="help-note">
+          <strong>איך מציירים:</strong> גררו או לחצו בין נקודות סמוכות. גרירה אחורה לנקודה הקודמת מבטלת את הצעד האחרון.
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ========================================================================
+      // 1. SOUND SYNTHESIZER (Self-contained Web Audio API, zero external URLs)
+      // ========================================================================
+      class SoundFX {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+        ensureCtx() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+        tone(freq, duration = 0.08, type = 'sine', gainVal = 0.08, delay = 0) {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(gainVal, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.01);
+          } catch (_) {}
+        }
+        step(index) {
+          this.tone(340 + Math.min(index, 18) * 24, 0.06, 'triangle', 0.07);
+        }
+        undo() {
+          this.tone(260, 0.07, 'sine', 0.06);
+        }
+        phaseStart() {
+          this.tone(523.25, 0.1, 'sine', 0.08, 0);
+          this.tone(659.25, 0.14, 'sine', 0.08, 0.08);
+        }
+        recallStart() {
+          this.tone(440, 0.1, 'triangle', 0.08);
+        }
+        tick() {
+          this.tone(780, 0.035, 'sine', 0.03);
+        }
+        error() {
+          this.tone(190, 0.16, 'sawtooth', 0.08, 0);
+          this.tone(150, 0.22, 'sawtooth', 0.08, 0.12);
+        }
+        win() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            this.tone(f, 0.18, 'triangle', 0.09, i * 0.07);
+          });
+        }
+      }
+
+      const sound = new SoundFX();
+
+      // ========================================================================
+      // 2. GAME CONFIGURATION & STATE
+      // ========================================================================
+      const MAX_ATTEMPTS = 5;
+
+      const PRESETS = {
+        easy:   { cols: 6,  rows: 5, length: 6,  turns: 2, displayTime: 5.0 },
+        medium: { cols: 8,  rows: 6, length: 9,  turns: 4, displayTime: 5.0 },
+        hard:   { cols: 10, rows: 8, length: 14, turns: 7, displayTime: 6.0 },
+        expert: { cols: 12, rows: 9, length: 20, turns: 11, displayTime: 7.0 }
+      };
+
+      const config = {
+        cols: 8,
+        rows: 6,
+        length: 9,
+        turns: 4,
+        displayTime: 5.0,
+        showStartDot: true,
+        autoSubmit: false
+      };
+
+      const state = {
+        phase: 'IDLE', // 'IDLE' | 'MEMORIZE' | 'RECALL' | 'WON' | 'LOST'
+        targetPath: [],
+        userPath: [],
+        lastFailedPath: [],
+        flashFeedback: null, // { segments: [{a, b, ok}], expiresAt }
+        attemptsLeft: MAX_ATTEMPTS,
+        score: 0,
+        streak: 0,
+        solved: 0,
+        timerStart: 0,
+        timerDuration: 5000,
+        timerRaf: null,
+        lastWholeSecond: null,
+        isDragging: false,
+        pointerPos: null,
+        hoverDot: null,
+        gridMetrics: {
+          width: 640,
+          height: 480,
+          offsetX: 60,
+          offsetY: 60,
+          spacing: 60,
+          dotRadius: 6
+        }
+      };
+
+      // ========================================================================
+      // 3. DOM ELEMENTS
+      // ========================================================================
+      const el = {
+        canvas: document.getElementById('game-canvas'),
+        canvasStage: document.getElementById('canvas-stage'),
+        startOverlay: document.getElementById('start-overlay'),
+        overlayGrid: document.getElementById('overlay-grid'),
+        overlayTime: document.getElementById('overlay-time'),
+        btnOverlayStart: document.getElementById('btn-overlay-start'),
+        canvasToast: document.getElementById('canvas-toast'),
+        canvasBottomBar: document.getElementById('canvas-bottom-bar'),
+        drawHelperPill: document.getElementById('draw-helper-pill'),
+        lostLegendPill: document.getElementById('lost-legend-pill'),
+        phaseBadge: document.getElementById('phase-badge'),
+        statusMsg: document.getElementById('status-message'),
+        attemptsPips: document.getElementById('attempts-pips'),
+        attemptsText: document.getElementById('attempts-text'),
+        timerBar: document.getElementById('timer-bar'),
+        timerLabel: document.getElementById('timer-label'),
+        boardDimLabel: document.getElementById('board-dim-label'),
+        boardComplexityLabel: document.getElementById('board-complexity-label'),
+        drawProgressPill: document.getElementById('draw-progress-pill'),
+        // Stats
+        statScore: document.getElementById('stat-score'),
+        statStreak: document.getElementById('stat-streak'),
+        statSolved: document.getElementById('stat-solved'),
+        // Buttons
+        btnSound: document.getElementById('btn-sound'),
+        soundLabel: document.getElementById('sound-label'),
+        iconSoundOn: document.getElementById('icon-sound-on'),
+        iconSoundOff: document.getElementById('icon-sound-off'),
+        btnResetDefaults: document.getElementById('btn-reset-defaults'),
+        btnUndo: document.getElementById('btn-undo'),
+        btnClear: document.getElementById('btn-clear'),
+        btnSkipTimer: document.getElementById('btn-skip-timer'),
+        btnSubmit: document.getElementById('btn-submit'),
+        btnStartBar: document.getElementById('btn-start-bar'),
+        btnRetrySame: document.getElementById('btn-retry-same'),
+        btnNextRound: document.getElementById('btn-next-round'),
+        btnNewGame: document.getElementById('btn-new-game'),
+        btnApplySettings: document.getElementById('btn-apply-settings'),
+        // Inputs
+        presetBtns: Array.from(document.querySelectorAll('.preset-btn')),
+        sliderCols: document.getElementById('slider-cols'),
+        sliderRows: document.getElementById('slider-rows'),
+        sliderLength: document.getElementById('slider-length'),
+        sliderTurns: document.getElementById('slider-turns'),
+        sliderTime: document.getElementById('slider-time'),
+        valCols: document.getElementById('val-cols'),
+        valRows: document.getElementById('val-rows'),
+        valLength: document.getElementById('val-length'),
+        valTurns: document.getElementById('val-turns'),
+        valTime: document.getElementById('val-time'),
+        chkShowStart: document.getElementById('chk-show-start'),
+        chkAutoSubmit: document.getElementById('chk-auto-submit')
+      };
+
+      const ctx = el.canvas.getContext('2d');
+
+      // ========================================================================
+      // 4. PATH GENERATION (Warnsdorff-guided randomized DFS with safe fallback)
+      // ========================================================================
+      const DIRS = [
+        { dc: 1, dr: 0 },
+        { dc: -1, dr: 0 },
+        { dc: 0, dr: 1 },
+        { dc: 0, dr: -1 }
+      ];
+
+      function countTurns(path) {
+        if (!path || path.length < 3) return 0;
+        let turns = 0;
+        for (let i = 1; i < path.length - 1; i++) {
+          const dc1 = path[i].c - path[i - 1].c;
+          const dr1 = path[i].r - path[i - 1].r;
+          const dc2 = path[i + 1].c - path[i].c;
+          const dr2 = path[i + 1].r - path[i].r;
+          if (dc1 !== dc2 || dr1 !== dr2) turns++;
+        }
+        return turns;
+      }
+
+      function generateSnakePattern(cols, rows, targetSegments, targetTurns) {
+        const totalNodes = cols * rows;
+        const maxSegments = Math.max(2, totalNodes - 1);
+        const desiredSegments = Math.min(targetSegments, maxSegments);
+        const desiredNodes = desiredSegments + 1;
+        const desiredTurns = Math.min(targetTurns, Math.max(0, desiredSegments - 1));
+
+        let bestPath = null;
+        let bestScore = -Infinity;
+
+        const maxRestarts = 45;
+        for (let attempt = 0; attempt < maxRestarts; attempt++) {
+          const startC = Math.floor(Math.random() * cols);
+          const startR = Math.floor(Math.random() * rows);
+          const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
+          visited[startR][startC] = true;
+
+          const path = [{ c: startC, r: startR }];
+          let backtrackBudget = 250;
+
+          function dfs(turnsSoFar) {
+            if (path.length === desiredNodes) {
+              return true;
+            }
+            if (backtrackBudget-- <= 0) {
+              return false;
+            }
+
+            const curr = path[path.length - 1];
+            const prev = path.length >= 2 ? path[path.length - 2] : null;
+            const prevDc = prev ? curr.c - prev.c : null;
+            const prevDr = prev ? curr.r - prev.r : null;
+
+            const remainingSegments = desiredNodes - path.length;
+            const neededTurns = desiredTurns - turnsSoFar;
+
+            const candidates = [];
+            for (const d of DIRS) {
+              const nc = curr.c + d.dc;
+              const nr = curr.r + d.dr;
+              if (nc < 0 || nc >= cols || nr < 0 || nr >= rows || visited[nr][nc]) continue;
+
+              const isTurn = prev !== null && (d.dc !== prevDc || d.dr !== prevDr);
+              const nextTurns = turnsSoFar + (isTurn ? 1 : 0);
+
+              if (nextTurns > desiredTurns) continue;
+              if (nextTurns + (remainingSegments - 1) < desiredTurns) continue;
+
+              let exits = 0;
+              for (const nd of DIRS) {
+                const ec = nc + nd.dc;
+                const er = nr + nd.dr;
+                if (ec >= 0 && ec < cols && er >= 0 && er < rows && !visited[er][ec]) {
+                  exits++;
+                }
+              }
+
+              const wantTurnNow = neededTurns > 0 && (neededTurns / remainingSegments) >= Math.random();
+              const turnMatchBonus = (isTurn === wantTurnNow) ? 4 : 0;
+              const priority = exits * 2 + turnMatchBonus + Math.random() * 2.5;
+
+              candidates.push({ nc, nr, nextTurns, priority });
+            }
+
+            candidates.sort((a, b) => b.priority - a.priority);
+
+            for (const cand of candidates) {
+              visited[cand.nr][cand.nc] = true;
+              path.push({ c: cand.nc, r: cand.nr });
+
+              if (dfs(cand.nextTurns)) return true;
+
+              path.pop();
+              visited[cand.nr][cand.nc] = false;
+            }
+
+            return false;
+          }
+
+          if (dfs(0) && path.length === desiredNodes) {
+            return path;
+          }
+
+          if (path.length > 2) {
+            const t = countTurns(path);
+            const score = path.length * 10 - Math.abs(t - desiredTurns) * 3;
+            if (score > bestScore) {
+              bestScore = score;
+              bestPath = path.slice();
+            }
+          }
+        }
+
+        if (bestPath && bestPath.length >= 3) {
+          return bestPath;
+        }
+        const fallback = [];
+        for (let r = 0; r < rows && fallback.length < desiredNodes; r++) {
+          if (r % 2 === 0) {
+            for (let c = 0; c < cols && fallback.length < desiredNodes; c++) {
+              fallback.push({ c, r });
+            }
+          } else {
+            for (let c = cols - 1; c >= 0 && fallback.length < desiredNodes; c--) {
+              fallback.push({ c, r });
+            }
+          }
+        }
+        return fallback;
+      }
+
+      // ========================================================================
+      // 5. RESPONSIVE CANVAS SIZING & DPI SCALING (LTR coordinates, sandbox-safe)
+      // ========================================================================
+      function computeGridMetrics(cssWidth, cssHeight) {
+        const padX = Math.max(28, Math.min(54, cssWidth * 0.08));
+        const padTop = Math.max(46, Math.min(64, cssHeight * 0.14));
+        const padBottom = Math.max(42, Math.min(56, cssHeight * 0.12));
+
+        const availW = Math.max(120, cssWidth - padX * 2);
+        const availH = Math.max(120, cssHeight - padTop - padBottom);
+
+        const stepX = config.cols > 1 ? availW / (config.cols - 1) : availW;
+        const stepY = config.rows > 1 ? availH / (config.rows - 1) : availH;
+        const spacing = Math.max(18, Math.min(stepX, stepY));
+
+        const gridW = spacing * (config.cols - 1);
+        const gridH = spacing * (config.rows - 1);
+
+        const offsetX = (cssWidth - gridW) / 2;
+        const offsetY = padTop + (availH - gridH) / 2;
+        const dotRadius = Math.max(3.5, Math.min(7.5, spacing * 0.13));
+
+        return {
+          width: cssWidth,
+          height: cssHeight,
+          offsetX,
+          offsetY,
+          spacing,
+          dotRadius
+        };
+      }
+
+      function resizeCanvas() {
+        const rect = el.canvasStage.getBoundingClientRect();
+        const cssWidth = rect && rect.width > 40 ? Math.floor(rect.width) : 640;
+        const cssHeight = rect && rect.height > 40 ? Math.floor(rect.height) : 480;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        el.canvas.width = Math.round(cssWidth * dpr);
+        el.canvas.height = Math.round(cssHeight * dpr);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        state.gridMetrics = computeGridMetrics(cssWidth, cssHeight);
+        renderCanvas();
+      }
+
+      function dotToPixel(dot) {
+        const m = state.gridMetrics;
+        return {
+          x: m.offsetX + dot.c * m.spacing,
+          y: m.offsetY + dot.r * m.spacing
+        };
+      }
+
+      function pixelToNearestDot(px, py) {
+        const m = state.gridMetrics;
+        const c = Math.round((px - m.offsetX) / m.spacing);
+        const r = Math.round((py - m.offsetY) / m.spacing);
+        if (c < 0 || c >= config.cols || r < 0 || r >= config.rows) return null;
+
+        const center = dotToPixel({ c, r });
+        const dist = Math.hypot(px - center.x, py - center.y);
+        const hitRadius = Math.max(16, m.spacing * 0.44);
+        return dist <= hitRadius ? { c, r } : null;
+      }
+
+      // ========================================================================
+      // 6. CANVAS RENDERING ENGINE
+      // ========================================================================
+      function drawPathPolyline(path, options) {
+        if (!path || path.length < 2) return;
+        const {
+          strokeStyle = '#38bdf8',
+          lineWidth = 6,
+          glowColor = null,
+          glowBlur = 14,
+          dashed = false,
+          alpha = 1
+        } = options;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = lineWidth;
+        ctx.strokeStyle = strokeStyle;
+        if (dashed) {
+          ctx.setLineDash([8, 7]);
+        }
+        if (glowColor) {
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = glowBlur;
+        }
+
+        ctx.beginPath();
+        const first = dotToPixel(path[0]);
+        ctx.moveTo(first.x, first.y);
+        for (let i = 1; i < path.length; i++) {
+          const pt = dotToPixel(path[i]);
+          ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawEndpointMarker(dot, color, pulse = false) {
+        if (!dot) return;
+        const pt = dotToPixel(dot);
+        const r = state.gridMetrics.dotRadius;
+
+        ctx.save();
+        if (pulse) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, r + 7, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.24;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r + 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, Math.max(2, r * 0.45), 0, Math.PI * 2);
+        ctx.fillStyle = '#0b0f19';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function renderCanvas() {
+        const m = state.gridMetrics;
+        if (!m) return;
+
+        ctx.clearRect(0, 0, m.width, m.height);
+
+        // Subtle grid guide lines
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+        ctx.lineWidth = 1;
+        for (let c = 0; c < config.cols; c++) {
+          const x = m.offsetX + c * m.spacing;
+          ctx.beginPath();
+          ctx.moveTo(x, m.offsetY);
+          ctx.lineTo(x, m.offsetY + (config.rows - 1) * m.spacing);
+          ctx.stroke();
+        }
+        for (let r = 0; r < config.rows; r++) {
+          const y = m.offsetY + r * m.spacing;
+          ctx.beginPath();
+          ctx.moveTo(m.offsetX, y);
+          ctx.lineTo(m.offsetX + (config.cols - 1) * m.spacing, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Draw target path during MEMORIZE, WON, or LOST
+        if (state.phase === 'MEMORIZE' && state.targetPath.length >= 2) {
+          drawPathPolyline(state.targetPath, {
+            strokeStyle: '#38bdf8',
+            lineWidth: Math.max(5, m.dotRadius * 1.15),
+            glowColor: 'rgba(56, 189, 248, 0.65)',
+            glowBlur: 16
+          });
+        } else if (state.phase === 'WON' && state.targetPath.length >= 2) {
+          drawPathPolyline(state.targetPath, {
+            strokeStyle: '#10b981',
+            lineWidth: Math.max(5.5, m.dotRadius * 1.2),
+            glowColor: 'rgba(16, 185, 129, 0.7)',
+            glowBlur: 18
+          });
+        } else if (state.phase === 'LOST' && state.targetPath.length >= 2) {
+          // Original target snake in cyan
+          drawPathPolyline(state.targetPath, {
+            strokeStyle: '#38bdf8',
+            lineWidth: Math.max(5, m.dotRadius * 1.15),
+            glowColor: 'rgba(56, 189, 248, 0.55)',
+            glowBlur: 14
+          });
+          // User's last failed attempt in dashed rose
+          if (state.lastFailedPath.length >= 2) {
+            drawPathPolyline(state.lastFailedPath, {
+              strokeStyle: '#f43f5e',
+              lineWidth: Math.max(3.5, m.dotRadius * 0.8),
+              dashed: true,
+              alpha: 0.92
+            });
+          }
+        }
+
+        // Draw user's active path during RECALL
+        if (state.phase === 'RECALL' && state.userPath.length >= 2) {
+          drawPathPolyline(state.userPath, {
+            strokeStyle: '#818cf8',
+            lineWidth: Math.max(5, m.dotRadius * 1.1),
+            glowColor: 'rgba(129, 140, 248, 0.55)',
+            glowBlur: 12
+          });
+        }
+
+        // Elastic rubber-band preview line while dragging
+        if (
+          state.phase === 'RECALL' &&
+          state.isDragging &&
+          state.userPath.length >= 1 &&
+          state.pointerPos
+        ) {
+          const tail = dotToPixel(state.userPath[state.userPath.length - 1]);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(129, 140, 248, 0.45)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.moveTo(tail.x, tail.y);
+          ctx.lineTo(state.pointerPos.x, state.pointerPos.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Segment-level error flash overlay on wrong attempt
+        if (state.flashFeedback && performance.now() < state.flashFeedback.expiresAt) {
+          for (const seg of state.flashFeedback.segments) {
+            drawPathPolyline([seg.a, seg.b], {
+              strokeStyle: seg.ok ? '#10b981' : '#f43f5e',
+              lineWidth: Math.max(6, m.dotRadius * 1.25),
+              glowColor: seg.ok ? 'rgba(16, 185, 129, 0.6)' : 'rgba(244, 63, 94, 0.75)',
+              glowBlur: 14
+            });
+          }
+        } else if (state.flashFeedback) {
+          state.flashFeedback = null;
+        }
+
+        // Draw grid dots
+        const visitedSet = new Set(state.userPath.map((p) => `${p.c},${p.r}`));
+        for (let r = 0; r < config.rows; r++) {
+          for (let c = 0; c < config.cols; c++) {
+            const pt = dotToPixel({ c, r });
+            const isVisited = state.phase === 'RECALL' && visitedSet.has(`${c},${r}`);
+            const isHovered =
+              state.phase === 'RECALL' &&
+              state.hoverDot &&
+              state.hoverDot.c === c &&
+              state.hoverDot.r === r;
+
+            if (isHovered) {
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, m.dotRadius + 6, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+              ctx.fill();
+            }
+
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, isVisited ? m.dotRadius + 1 : m.dotRadius, 0, Math.PI * 2);
+            ctx.fillStyle = isVisited ? '#a5b4fc' : 'rgba(148, 163, 184, 0.42)';
+            ctx.fill();
+          }
+        }
+
+        // Highlight starting dot & tail dot appropriately
+        if (state.phase === 'MEMORIZE' && state.targetPath.length >= 2) {
+          drawEndpointMarker(state.targetPath[0], '#10b981', true);
+          drawEndpointMarker(state.targetPath[state.targetPath.length - 1], '#38bdf8', false);
+        } else if (state.phase === 'RECALL') {
+          if (config.showStartDot && state.targetPath.length >= 1) {
+            drawEndpointMarker(state.targetPath[0], '#10b981', true);
+          }
+          if (state.userPath.length >= 1) {
+            drawEndpointMarker(state.userPath[state.userPath.length - 1], '#818cf8', false);
+          }
+        } else if ((state.phase === 'WON' || state.phase === 'LOST') && state.targetPath.length >= 2) {
+          drawEndpointMarker(state.targetPath[0], '#10b981', true);
+          drawEndpointMarker(state.targetPath[state.targetPath.length - 1], '#38bdf8', false);
+        }
+      }
+
+      // ========================================================================
+      // 7. GAME FLOW & STATE TRANSITIONS
+      // ========================================================================
+      let toastTimeout = null;
+      function showToast(message, variant = 'info') {
+        clearTimeout(toastTimeout);
+        el.canvasToast.textContent = message;
+        el.canvasToast.className = `canvas-toast toast-${variant} show`;
+        toastTimeout = setTimeout(() => {
+          el.canvasToast.classList.remove('show');
+        }, 2500);
+      }
+
+      function prepareIdleState() {
+        cancelAnimationFrame(state.timerRaf);
+        state.phase = 'IDLE';
+        state.targetPath = [];
+        state.userPath = [];
+        state.lastFailedPath = [];
+        state.flashFeedback = null;
+        state.attemptsLeft = MAX_ATTEMPTS;
+        state.isDragging = false;
+
+        el.timerBar.style.width = '100%';
+        el.timerLabel.textContent = `${config.displayTime.toFixed(1)} שנ׳`;
+        el.overlayGrid.textContent = `${config.cols}×${config.rows}`;
+        el.overlayTime.textContent = `${config.displayTime.toFixed(1)} שניות`;
+
+        updateBoardBadges();
+        updateHUD();
+        renderCanvas();
+      }
+
+      function startNewRound(reuseExistingPattern = false) {
+        cancelAnimationFrame(state.timerRaf);
+
+        if (!reuseExistingPattern || state.targetPath.length < 2) {
+          state.targetPath = generateSnakePattern(
+            config.cols,
+            config.rows,
+            config.length,
+            config.turns
+          );
+        }
+
+        state.phase = 'MEMORIZE';
+        state.userPath = [];
+        state.lastFailedPath = [];
+        state.flashFeedback = null;
+        state.attemptsLeft = MAX_ATTEMPTS;
+        state.isDragging = false;
+        state.timerDuration = config.displayTime * 1000;
+        state.timerStart = performance.now();
+        state.lastWholeSecond = Math.ceil(config.displayTime);
+
+        updateBoardBadges();
+        updateHUD();
+        sound.phaseStart();
+        runMemorizeTimer();
+      }
+
+      function runMemorizeTimer() {
+        function tick(now) {
+          if (state.phase !== 'MEMORIZE') return;
+
+          const elapsed = now - state.timerStart;
+          const remaining = Math.max(0, state.timerDuration - elapsed);
+          const ratio = remaining / state.timerDuration;
+          const secLeft = (remaining / 1000).toFixed(1);
+
+          el.timerBar.style.width = `${(ratio * 100).toFixed(1)}%`;
+          el.timerLabel.textContent = `${secLeft} שנ׳`;
+          el.statusMsg.textContent = `זכרו את המסלול: ${secLeft} שנ׳`;
+
+          const wholeSec = Math.ceil(remaining / 1000);
+          if (wholeSec < state.lastWholeSecond && wholeSec > 0 && wholeSec <= 3) {
+            sound.tick();
+          }
+          state.lastWholeSecond = wholeSec;
+
+          renderCanvas();
+
+          if (remaining <= 0) {
+            enterRecallPhase();
+          } else {
+            state.timerRaf = requestAnimationFrame(tick);
+          }
+        }
+        state.timerRaf = requestAnimationFrame(tick);
+      }
+
+      function enterRecallPhase() {
+        cancelAnimationFrame(state.timerRaf);
+        state.phase = 'RECALL';
+        state.userPath = [];
+        state.isDragging = false;
+
+        el.timerBar.style.width = '0%';
+        el.timerLabel.textContent = 'שחזור';
+
+        sound.recallStart();
+        updateHUD();
+        renderCanvas();
+      }
+
+      function pathsMatch(a, b) {
+        if (a.length !== b.length) return false;
+        const forward = a.every((pt, i) => pt.c === b[i].c && pt.r === b[i].r);
+        if (forward) return true;
+        if (!config.showStartDot) {
+          const len = a.length;
+          return a.every((pt, i) => pt.c === b[len - 1 - i].c && pt.r === b[len - 1 - i].r);
+        }
+        return false;
+      }
+
+      function evaluateSegments(userPath, targetPath) {
+        const targetEdges = new Set();
+        for (let i = 0; i < targetPath.length - 1; i++) {
+          const p1 = targetPath[i];
+          const p2 = targetPath[i + 1];
+          targetEdges.add(`${p1.c},${p1.r}->${p2.c},${p2.r}`);
+          targetEdges.add(`${p2.c},${p2.r}->${p1.c},${p1.r}`);
+        }
+
+        const segments = [];
+        let matchedCount = 0;
+        for (let i = 0; i < userPath.length - 1; i++) {
+          const a = userPath[i];
+          const b = userPath[i + 1];
+          const ok = targetEdges.has(`${a.c},${a.r}->${b.c},${b.r}`);
+          if (ok) matchedCount++;
+          segments.push({ a, b, ok });
+        }
+        return { segments, matchedCount };
+      }
+
+      function handleSubmission() {
+        if (state.phase !== 'RECALL') return;
+        const targetSegs = state.targetPath.length - 1;
+        const currentSegs = state.userPath.length - 1;
+        if (currentSegs !== targetSegs) {
+          showToast(`יש לחבר ${targetSegs} מקטעים (כרגע מחוברים ${currentSegs}).`, 'info');
+          return;
+        }
+
+        if (pathsMatch(state.userPath, state.targetPath)) {
+          // Win!
+          const attemptsUsed = MAX_ATTEMPTS - state.attemptsLeft + 1;
+          state.phase = 'WON';
+          state.solved += 1;
+          state.streak += 1;
+          const attemptBonus = state.attemptsLeft * 50;
+          const complexityBonus = (state.targetPath.length - 1) * 15 + countTurns(state.targetPath) * 20;
+          const gained = attemptBonus + complexityBonus;
+          state.score += gained;
+
+          sound.win();
+          const attemptLabel = attemptsUsed === 1 ? 'ניסיון אחד' : `${attemptsUsed} ניסיונות`;
+          el.statusMsg.textContent = `כל הכבוד! שחזרתם את המסלול ב-${attemptLabel}!`;
+          showToast(`התאמה מושלמת! +${gained} נק׳`, 'success');
+          updateHUD(true);
+          renderCanvas();
+          return;
+        }
+
+        // Wrong attempt
+        state.attemptsLeft -= 1;
+        const { segments, matchedCount } = evaluateSegments(state.userPath, state.targetPath);
+        const accuracyPct = Math.round((matchedCount / Math.max(1, targetSegs)) * 100);
+        state.lastFailedPath = state.userPath.slice();
+
+        el.canvasStage.classList.remove('shake');
+        void el.canvasStage.offsetWidth;
+        el.canvasStage.classList.add('shake');
+        sound.error();
+
+        if (state.attemptsLeft <= 0) {
+          state.phase = 'LOST';
+          state.streak = 0;
+          showToast(`דיוק: ${accuracyPct}% — נגמרו 5 הניסיונות`, 'error');
+          updateHUD();
+          renderCanvas();
+        } else {
+          state.flashFeedback = {
+            segments,
+            expiresAt: performance.now() + 1000
+          };
+          const remLabel = state.attemptsLeft === 1 ? 'ניסיון 1' : `${state.attemptsLeft} ניסיונות`;
+          showToast(`דיוק: ${accuracyPct}% — נותרו ${remLabel}`, 'error');
+          updateHUD();
+          renderCanvas();
+          setTimeout(() => {
+            if (state.phase === 'RECALL') {
+              state.userPath = [];
+              state.flashFeedback = null;
+              updateHUD();
+              renderCanvas();
+            }
+          }, 1000);
+        }
+      }
+
+      // ========================================================================
+      // 8. HUD & SETTINGS SYNCHRONIZATION
+      // ========================================================================
+      function updateBoardBadges() {
+        const hasPath = state.targetPath.length >= 2;
+        const displayLen = hasPath ? state.targetPath.length - 1 : config.length;
+        const displayTurns = hasPath ? countTurns(state.targetPath) : config.turns;
+        el.boardDimLabel.textContent = `רשת ${config.cols}×${config.rows}`;
+        el.boardComplexityLabel.textContent = `אורך: ${displayLen} • פניות: ${displayTurns}`;
+      }
+
+      function updateHUD(preserveStatusMsg = false) {
+        el.statScore.textContent = state.score.toLocaleString('he-IL');
+        el.statStreak.textContent = state.streak;
+        el.statSolved.textContent = state.solved;
+
+        // Attempts Pips
+        el.attemptsPips.innerHTML = '';
+        for (let i = 0; i < MAX_ATTEMPTS; i++) {
+          const pip = document.createElement('span');
+          pip.className = i < state.attemptsLeft ? 'pip active' : 'pip used';
+          el.attemptsPips.appendChild(pip);
+        }
+        el.attemptsText.textContent = `${state.attemptsLeft}/${MAX_ATTEMPTS}`;
+
+        const targetSegs = state.targetPath.length >= 2 ? state.targetPath.length - 1 : config.length;
+        const currentSegs = Math.max(0, state.userPath.length - 1);
+        el.drawProgressPill.textContent = `מקטעים: ${
+          state.phase === 'IDLE' ? 0 : (state.phase === 'MEMORIZE' ? targetSegs : currentSegs)
+        } / ${targetSegs}`;
+
+        const isIdle = state.phase === 'IDLE';
+        const isMemorize = state.phase === 'MEMORIZE';
+        const isRecall = state.phase === 'RECALL';
+        const isWon = state.phase === 'WON';
+        const isLost = state.phase === 'LOST';
+
+        el.startOverlay.classList.toggle('hidden', !isIdle);
+        el.btnStartBar.classList.toggle('hidden', !isIdle);
+        el.btnSkipTimer.classList.toggle('hidden', !isMemorize);
+        el.btnRetrySame.classList.toggle('hidden', !isLost);
+        el.btnNextRound.classList.toggle('hidden', !isWon);
+        el.btnNewGame.classList.toggle('hidden', isIdle || isWon);
+
+        // Bottom canvas helper / legend bar
+        el.canvasBottomBar.classList.toggle('hidden', !(isRecall || isLost));
+        el.drawHelperPill.classList.toggle('hidden', !isRecall);
+        el.lostLegendPill.classList.toggle('hidden', !isLost);
+
+        el.btnUndo.disabled = !isRecall || state.userPath.length === 0;
+        el.btnClear.disabled = !isRecall || state.userPath.length === 0;
+        el.btnSubmit.disabled = !isRecall || currentSegs !== targetSegs;
+
+        if (state.phase === 'IDLE') {
+          el.phaseBadge.textContent = 'מוכן';
+          el.phaseBadge.className = 'phase-badge phase-idle';
+          if (!preserveStatusMsg) {
+            el.statusMsg.textContent = "לחצו על 'התחל' כדי להציג את הנחש";
+          }
+        } else if (state.phase === 'MEMORIZE') {
+          el.phaseBadge.textContent = 'שינון';
+          el.phaseBadge.className = 'phase-badge phase-memorize';
+          if (!preserveStatusMsg) {
+            el.statusMsg.textContent = `זכרו את המסלול: ${config.displayTime.toFixed(1)} שנ׳`;
+          }
+        } else if (state.phase === 'RECALL') {
+          const currentAttemptNum = MAX_ATTEMPTS - state.attemptsLeft + 1;
+          el.phaseBadge.textContent = 'שחזור';
+          el.phaseBadge.className = 'phase-badge phase-recall';
+          if (!preserveStatusMsg) {
+            el.statusMsg.textContent = config.showStartDot
+              ? `שחזרו את המסלול מהנקודה הירוקה (ניסיון ${currentAttemptNum} מתוך ${MAX_ATTEMPTS})`
+              : `שחזרו את המסלול על רשת הנקודות (ניסיון ${currentAttemptNum} מתוך ${MAX_ATTEMPTS})`;
+          }
+        } else if (state.phase === 'WON') {
+          el.phaseBadge.textContent = 'הצלחה!';
+          el.phaseBadge.className = 'phase-badge phase-won';
+        } else if (state.phase === 'LOST') {
+          el.phaseBadge.textContent = 'חשיפה';
+          el.phaseBadge.className = 'phase-badge phase-lost';
+          if (!preserveStatusMsg) {
+            el.statusMsg.textContent = 'נגמרו 5 הניסיונות — הנה המסלול הנכון';
+          }
+        }
+      }
+
+      function clampComplexitySliders() {
+        const cols = parseInt(el.sliderCols.value, 10);
+        const rows = parseInt(el.sliderRows.value, 10);
+        const maxLen = Math.max(3, cols * rows - 1);
+        el.sliderLength.max = maxLen;
+        if (parseInt(el.sliderLength.value, 10) > maxLen) {
+          el.sliderLength.value = maxLen;
+        }
+        const len = parseInt(el.sliderLength.value, 10);
+        const maxTurns = Math.max(1, len - 1);
+        el.sliderTurns.max = maxTurns;
+        if (parseInt(el.sliderTurns.value, 10) > maxTurns) {
+          el.sliderTurns.value = maxTurns;
+        }
+
+        el.valCols.textContent = cols;
+        el.valRows.textContent = rows;
+        el.valLength.textContent = len;
+        el.valTurns.textContent = el.sliderTurns.value;
+        el.valTime.textContent = `${parseFloat(el.sliderTime.value).toFixed(1)} שניות`;
+      }
+
+      function syncSettingsSliders() {
+        el.sliderCols.value = config.cols;
+        el.sliderRows.value = config.rows;
+        el.sliderLength.value = config.length;
+        el.sliderTurns.value = config.turns;
+        el.sliderTime.value = config.displayTime;
+        el.chkShowStart.checked = config.showStartDot;
+        el.chkAutoSubmit.checked = config.autoSubmit;
+        clampComplexitySliders();
+      }
+
+      function applySettingsFromUI() {
+        clampComplexitySliders();
+        config.cols = parseInt(el.sliderCols.value, 10);
+        config.rows = parseInt(el.sliderRows.value, 10);
+        config.length = parseInt(el.sliderLength.value, 10);
+        config.turns = parseInt(el.sliderTurns.value, 10);
+        config.displayTime = parseFloat(el.sliderTime.value);
+        config.showStartDot = el.chkShowStart.checked;
+        config.autoSubmit = el.chkAutoSubmit.checked;
+
+        resizeCanvas();
+        prepareIdleState();
+      }
+
+      // ========================================================================
+      // 9. POINTER & TOUCH PATH TRACING
+      // ========================================================================
+      function getCanvasPoint(clientX, clientY) {
+        const rect = el.canvas.getBoundingClientRect();
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function isOrthogonallyAdjacent(a, b) {
+        return Math.abs(a.c - b.c) + Math.abs(a.r - b.r) === 1;
+      }
+
+      function handleDotInteraction(dot, isClickTap = false) {
+        if (!dot || state.phase !== 'RECALL' || state.flashFeedback) return;
+
+        const targetSegs = state.targetPath.length - 1;
+        const len = state.userPath.length;
+
+        if (len === 0) {
+          state.userPath.push(dot);
+          sound.step(0);
+          updateHUD();
+          renderCanvas();
+          return;
+        }
+
+        const last = state.userPath[len - 1];
+        if (last.c === dot.c && last.r === dot.r) return;
+
+        // Dragging or tapping onto the immediately preceding dot undoes the last step
+        if (len >= 2) {
+          const prev = state.userPath[len - 2];
+          if (prev.c === dot.c && prev.r === dot.r) {
+            state.userPath.pop();
+            sound.undo();
+            updateHUD();
+            renderCanvas();
+            return;
+          }
+        }
+
+        // Prevent self-intersection
+        const alreadyInPath = state.userPath.some((p) => p.c === dot.c && p.r === dot.r);
+        if (alreadyInPath) return;
+
+        // Must be orthogonally adjacent and within segment cap
+        if (isOrthogonallyAdjacent(last, dot) && len - 1 < targetSegs) {
+          state.userPath.push(dot);
+          sound.step(state.userPath.length - 1);
+          updateHUD();
+          renderCanvas();
+
+          if (config.autoSubmit && state.userPath.length - 1 === targetSegs) {
+            state.isDragging = false;
+            setTimeout(() => handleSubmission(), 140);
+          }
+        } else if (isClickTap && len === 1) {
+          state.userPath = [dot];
+          sound.step(0);
+          updateHUD();
+          renderCanvas();
+        }
+      }
+
+      function onPointerDown(clientX, clientY) {
+        if (state.phase !== 'RECALL') return;
+        const pt = getCanvasPoint(clientX, clientY);
+        state.pointerPos = pt;
+        state.isDragging = true;
+        const dot = pixelToNearestDot(pt.x, pt.y);
+        state.hoverDot = dot;
+        if (dot) {
+          handleDotInteraction(dot, true);
+        }
+        renderCanvas();
+      }
+
+      function onPointerMove(clientX, clientY) {
+        const pt = getCanvasPoint(clientX, clientY);
+        state.pointerPos = pt;
+        const dot = pixelToNearestDot(pt.x, pt.y);
+        state.hoverDot = dot;
+
+        if (state.isDragging && state.phase === 'RECALL' && dot) {
+          handleDotInteraction(dot, false);
+        }
+        if (state.phase === 'RECALL') {
+          renderCanvas();
+        }
+      }
+
+      function onPointerUp() {
+        if (state.isDragging) {
+          state.isDragging = false;
+          state.pointerPos = null;
+          if (state.phase === 'RECALL') {
+            renderCanvas();
+          }
+        }
+      }
+
+      // Mouse events
+      el.canvas.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        onPointerDown(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => {
+        onPointerMove(e.clientX, e.clientY);
+      });
+      window.addEventListener('mouseup', () => {
+        onPointerUp();
+      });
+
+      // Touch events
+      el.canvas.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length > 0) {
+            e.preventDefault();
+            const t = e.touches[0];
+            onPointerDown(t.clientX, t.clientY);
+          }
+        },
+        { passive: false }
+      );
+      el.canvas.addEventListener(
+        'touchmove',
+        (e) => {
+          if (e.touches.length > 0) {
+            e.preventDefault();
+            const t = e.touches[0];
+            onPointerMove(t.clientX, t.clientY);
+          }
+        },
+        { passive: false }
+      );
+      el.canvas.addEventListener('touchend', () => {
+        onPointerUp();
+      });
+
+      // ========================================================================
+      // 10. BUTTON & KEYBOARD EVENT LISTENERS
+      // ========================================================================
+      el.btnSound.addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        el.iconSoundOn.classList.toggle('hidden', !sound.enabled);
+        el.iconSoundOff.classList.toggle('hidden', sound.enabled);
+        el.soundLabel.textContent = sound.enabled ? 'צלילים פעילים' : 'מושתק';
+        if (sound.enabled) sound.tick();
+      });
+
+      el.btnOverlayStart.addEventListener('click', () => startNewRound(false));
+      el.btnStartBar.addEventListener('click', () => startNewRound(false));
+      el.btnNextRound.addEventListener('click', () => startNewRound(false));
+      el.btnRetrySame.addEventListener('click', () => startNewRound(true));
+      el.btnNewGame.addEventListener('click', () => prepareIdleState());
+      el.btnSkipTimer.addEventListener('click', () => {
+        if (state.phase === 'MEMORIZE') enterRecallPhase();
+      });
+
+      el.btnUndo.addEventListener('click', () => {
+        if (state.phase === 'RECALL' && state.userPath.length > 0) {
+          state.userPath.pop();
+          sound.undo();
+          updateHUD();
+          renderCanvas();
+        }
+      });
+
+      el.btnClear.addEventListener('click', () => {
+        if (state.phase === 'RECALL' && state.userPath.length > 0) {
+          state.userPath = [];
+          sound.undo();
+          updateHUD();
+          renderCanvas();
+        }
+      });
+
+      el.btnSubmit.addEventListener('click', handleSubmission);
+
+      // Sliders & Presets
+      [el.sliderCols, el.sliderRows, el.sliderLength, el.sliderTurns, el.sliderTime].forEach((slider) => {
+        slider.addEventListener('input', () => {
+          el.presetBtns.forEach((b) => b.classList.remove('active'));
+          clampComplexitySliders();
+        });
+      });
+
+      el.presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-preset');
+          const p = PRESETS[key];
+          if (!p) return;
+          el.presetBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          Object.assign(config, p);
+          syncSettingsSliders();
+          applySettingsFromUI();
+        });
+      });
+
+      el.btnResetDefaults.addEventListener('click', () => {
+        el.presetBtns.forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-preset') === 'medium');
+        });
+        Object.assign(config, PRESETS.medium);
+        syncSettingsSliders();
+        applySettingsFromUI();
+      });
+
+      el.btnApplySettings.addEventListener('click', () => {
+        applySettingsFromUI();
+        showToast(`הרשת עודכנה ל-${config.cols}×${config.rows}. לחצו התחל!`, 'info');
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (state.phase === 'IDLE' && (e.key === ' ' || e.key === 'Enter')) {
+          e.preventDefault();
+          startNewRound(false);
+        } else if (state.phase === 'MEMORIZE' && e.key === ' ') {
+          e.preventDefault();
+          enterRecallPhase();
+        } else if (state.phase === 'RECALL' && (e.key === 'Backspace' || e.key.toLowerCase() === 'z')) {
+          e.preventDefault();
+          el.btnUndo.click();
+        } else if (state.phase === 'RECALL' && e.key === 'Enter') {
+          e.preventDefault();
+          handleSubmission();
+        }
+      });
+
+      // ========================================================================
+      // 11. ROBUST INITIALIZATION & RESIZE OBSERVER
+      // ========================================================================
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          resizeCanvas();
+        });
+        ro.observe(el.canvasStage);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      function init() {
+        syncSettingsSliders();
+        resizeCanvas();
+        prepareIdleState();
+        requestAnimationFrame(() => resizeCanvas());
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
